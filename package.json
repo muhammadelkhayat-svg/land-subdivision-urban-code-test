@@ -1,0 +1,13 @@
+{
+  "name": "land-subdivision-urban-code-test",
+  "version": "2.0.0",
+  "description": "تقسيم الأراضي واختبار أثر الكود العمراني: أداة عربية/إنجليزية تعمل في المتصفح",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/engine.test.js tests/i18n.test.js",
+    "build": "node tools/build-standalone.js"
+  },
+  "devDependencies": {
+    "clipper-lib": "6.4.2"
+  }
+}

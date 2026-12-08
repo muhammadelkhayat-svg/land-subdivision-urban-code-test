@@ -1,0 +1,69 @@
+# تقسيم الأراضي واختبار أثر الكود العمراني
+### Land Subdivision & Urban Code Impact Test
+
+أداة تعمل بالكامل داخل المتصفح (عربي RTL مع تبديل إلى الإنجليزية بزر **EN / ع**). تبدأ من صورة فضائية حيّة، فترسم حدود الأرض أو ترفع ملف KML/KMZ، فتُنتج الأداة شبكة طرق وقطعًا ومبانيَ ومراكز خدمات وأفنية مشتركة، وتقيس أثر اشتراطات الكود العمراني (الأدوار، الارتدادات، أبعاد القطعة، رتب الطرق) على عدد السكان والمساحات المفتوحة.
+
+A browser-only tool, Arabic (RTL) with a one-click switch to English (**EN / ع**). Start from live satellite imagery, draw the site boundary or upload KML/KMZ, and the tool generates roads, plots, buildings, service centres and shared courtyards, then measures how the urban-code requirements (floors, setbacks, plot size, road hierarchy) affect population and open space. No server, no build step.
+
+![الواجهة العربية](docs/screenshot-ar.png)
+![English interface](docs/screenshot-en.png)
+
+## ما تفعله الأداة
+
+- **شبكة عمرانية**: طريق A كل 4 كم (60 م) · طريق B كل 1 كم (36 م + ترام) · شارع C كل 500 م (24 م) · شوارع مشاة (فراغات داخلية) بعرض موحّد 10 م · ساحة 40 م في قلب كل مديول.
+- **مبانٍ**: عمارات سكنية فقط، استعمال مختلط (أدوار تجارية ثم سكنية) على واجهات A وB وC، وسكني في الداخل، ومراكز خدمات (تعليمية، صحية، دينية، تجارية، إدارية) في قلب المديول.
+- **الارتدادات**: بلا ارتداد جانبي (مبانٍ متلاصقة)، وارتداد خلفي يتحد مع الصف المقابل فيصنع **فناءً مشتركًا مغلقًا (حديقة للسكان)**.
+- **اختبار الأثر**: غيّر الأدوار أو الارتدادات أو عرض القطعة أو تباعد الطرق وراقب فورًا عدد السكان والشقق ونسبة البناء والكثافة ونصيب الفرد من المساحة المفتوحة.
+- **حدود الأرض**: رسم على الخريطة، أو ملف KML/KMZ، أو أرض تجريبية؛ وتخفّ الصورة الفضائية تلقائيًا بعد تحديد الأرض (شريط «الخلفية» لضبطها).
+- **التصدير**: ZIP يضم DXF بالمتر (وKML وGeoJSON إن كانت الأرض بإحداثيات حقيقية) وصورة PNG.
+- وضع داكن وواجهة للجوال.
+
+Highlights: urban network (A/B/C roads, tram corridor, pedestrian streets / internal spaces, module plazas), mixed-use frontage, service centres, shared courtyards, live population/apartments/density/open-space-per-person metrics, KML/KMZ in and DXF/KML/GeoJSON/PNG out, dark mode, mobile layout.
+
+## التشغيل
+
+**أسهل طريقة:** افتح `standalone/urban-planner.html` بالنقر المزدوج، فهو ملف واحد لا يحتاج شيئًا.
+
+**من المصدر:** افتح `index.html` عبر أي خادم ساكن:
+
+```bash
+python3 -m http.server 8000   # ثم افتح http://localhost:8000   (أضف ?lang=en للإنجليزية)
+```
+
+**على GitHub Pages:** Settings ▸ Pages ▸ Deploy from a branch ▸ `main` / `(root)`.
+
+## الصورة الفضائية
+
+- من ملف مستقل أو GitHub Pages تُحمَّل بلاطات Esri World Imagery مباشرة، ويعمل البحث بالاسم عبر Nominatim (OpenStreetMap). كلاهما يحتاج إنترنت.
+- في البيئات التي تمنع الصور الخارجية (صفحات المنصات المعزولة) تبدأ الأداة بالأرض التجريبية، ويمكن رفع لقطة فضائية أو KMZ فيه GroundOverlay وضبطها يدويًا.
+- راجع شروط استخدام Esri وNominatim قبل أي استخدام تجاري أو كثيف.
+
+## الاختبارات
+
+```bash
+npm install
+npm test        # محرك التخطيط + تغطية الترجمة
+npm run build   # يكتب standalone/urban-planner.html
+```
+
+## البنية
+
+| الملف | الدور |
+|---|---|
+| `engine.js` | محرك التخطيط (Clipper): الشبكة، القطع، الأفنية، الإحصاءات |
+| `app.js` | الواجهة والرسم على Canvas والتصدير |
+| `i18n.js` | القاموس الإنجليزي وتبديل اللغة (المفتاح هو النص العربي) |
+| `io.js` | قراءة KML/KMZ وتصدير DXF/KML/GeoJSON/ZIP |
+| `basemap.js` | الخلفية الفضائية والصور المرفوعة |
+| `clipper.js` | مكتبة [clipper-lib](https://www.npmjs.com/package/clipper-lib) 6.4.2 |
+| `tools/build-standalone.js` | يدمج CSS وJS في ملف HTML واحد |
+| `docs/` | أرض تجريبية بصورة خلفية اصطناعية (`demo-site.kmz`، ليست صورة فضائية حقيقية) ولقطتا الشاشة |
+
+## ملاحظات
+
+- الأرقام تقديرية للدراسة الأولية (متوسط حجم الأسرة 4.2 فرد)، وليست بديلًا عن التصميم التفصيلي أو اشتراطات الجهة المختصة.
+- لم يُضَف ملف ترخيص؛ اختر الترخيص قبل أن يعيد الآخرون استخدام الكود.
+
+---
+
+**تطوير / Developed by:** Muhammad Elkhayat · [muhammad.elkhayat@gmail.com](mailto:muhammad.elkhayat@gmail.com)
