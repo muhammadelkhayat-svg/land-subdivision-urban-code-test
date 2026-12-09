@@ -4,7 +4,7 @@
   "description": "تقسيم الأراضي واختبار أثر الكود العمراني: أداة عربية/إنجليزية تعمل في المتصفح",
   "private": true,
   "scripts": {
-    "test": "node --test tests/engine.test.js tests/i18n.test.js",
+    "test": "node --test tests/engine.test.js tests/i18n.test.js tests/env.test.js",
     "build": "node tools/build-standalone.js"
   },
   "devDependencies": {

@@ -2,7 +2,12 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#EBEFED" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0C1319" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
 <title>تقسيم الأراضي واختبار أثر الكود العمراني</title>
 <meta name="claude:search" content="أداة عربية/إنجليزية تعمل داخل الصفحة لتقسيم الأراضي واختبار أثر الكود العمراني: ترسم حدود أرض أو ترفع KMZ، فتُنتج شبكة عمرانية برتب طرق A وB وC وترام ومديولات 500 م وعمارات متلاصقة مختلطة الاستعمال بفناء مشترك مغلق وحديقة ومراكز خدمات، وتعدّل الأدوار والارتدادات وأبعاد القطع لترى أثرها فورًا على إجمالي الشقق والسكان المتوقعين والكثافة والمساحات المفتوحة. فيها صورة فضائية خلفية (حيّة خارج المنصة) تخفّ بعد تحديد الأرض، وتصدير DXF وKML وPNG. تطوير Muhammad Elkhayat. شكلها لوحة رسم هندسي بشريط جانبي.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -23,17 +28,21 @@ html,body{height:100%;margin:0}body{background:var(--paper);color:var(--ink);fon
 <div id="app">
 
 <aside id="side" aria-label="إعدادات التخطيط">
+  <div class="grip" id="grip" role="button" tabindex="0" aria-label="لوحة الإعدادات: اسحب أو اضغط للتكبير والتصغير" aria-expanded="false"><i></i></div>
   <header class="brand">
     <svg class="mark" viewBox="0 0 40 40" width="38" height="38" aria-hidden="true"><rect x="3" y="3" width="34" height="34" rx="3" fill="none" stroke="var(--accent)" stroke-width="2.4"/><rect x="9" y="9" width="10" height="9" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="21" y="9" width="10" height="9" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="9" y="22" width="10" height="9" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="21" y="22" width="10" height="9" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
     <div class="brand-t"><h1>تقسيم الأراضي واختبار أثر الكود العمراني</h1><p>من حدود الأرض إلى طرق وقطع ومبانٍ وخدمات، وقياس أثر الاشتراطات على السكان والمساحات المفتوحة</p></div>
-    <button type="button" id="lang-btn" class="langbtn" lang="en" aria-label="Switch to English" title="English">EN</button>
+    <div class="hdr-btns">
+      <button type="button" id="lang-btn" class="langbtn" lang="en" aria-label="Switch to English" title="English">EN</button>
+      <button type="button" id="unit-btn" class="langbtn unitbtn" aria-label="تبديل وحدة المساحة" title="تبديل وحدة المساحة">ha</button>
+    </div>
   </header>
 
   <section class="kpi" id="kpi" aria-label="ملخص المشروع" hidden>
     <div class="kt main"><b id="k-pop">—</b><span>عدد السكان المتوقع (نسمة)</span></div>
     <div class="kt main"><b id="k-units">—</b><span>إجمالي الشقق</span></div>
     <div class="kt"><b id="k-bld">—</b><span>عدد المباني</span></div>
-    <div class="kt"><b id="k-area">—</b><span>مساحة الأرض (فدان)</span></div>
+    <div class="kt"><b id="k-area">—</b><span id="k-area-l">مساحة الأرض (فدان)</span></div>
   </section>
 
   <section class="grp" aria-labelledby="h-site">
@@ -42,6 +51,7 @@ html,body{height:100%;margin:0}body{background:var(--paper);color:var(--ink);fon
       <div class="geo">
         <label class="fld stack"><span>اذهب إلى مكان على الخريطة الفضائية</span><input id="geo-in" type="search" placeholder="اسم مدينة أو حي، أو إحداثيات" autocomplete="off" aria-describedby="geo-msg"></label>
         <button type="button" id="geo-go" class="btn">انتقال</button>
+        <button type="button" id="geo-me" class="btn"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>موقعي</span></button>
       </div>
       <p class="note" id="geo-msg" role="status"></p>
     </div>
@@ -53,14 +63,14 @@ html,body{height:100%;margin:0}body{background:var(--paper);color:var(--ink);fon
     <div id="pane-draw" class="pane">
       <div class="row" id="draw-idle">
         <button type="button" id="btn-start" class="btn primary">ابدأ الرسم</button>
-        <button type="button" id="btn-random" class="btn">أرض عشوائية</button>
+        <button type="button" id="btn-random" class="btn">شكل أرض عشوائي</button>
       </div>
       <div class="row" id="draw-active" hidden>
         <button type="button" id="btn-finish" class="btn primary">إنهاء الرسم</button>
         <button type="button" id="btn-undo" class="btn">تراجع</button>
         <button type="button" id="btn-cancel" class="btn">إلغاء</button>
       </div>
-      <label class="fld inline" id="rand-area"><span>مساحة الأرض العشوائية</span><input id="f-randfed" type="number" inputmode="decimal" min="5" max="60000" step="5" value="3000"><em>فدان</em></label>
+      <label class="fld inline" id="rand-area"><span>مساحة الشكل العشوائي</span><input id="f-randfed" type="number" inputmode="decimal" min="5" max="60000" step="5" value="3000"><em id="rand-unit">فدان</em></label>
     </div>
 
     <div id="pane-kmz" class="pane" hidden>
@@ -147,8 +157,57 @@ html,body{height:100%;margin:0}body{background:var(--paper);color:var(--ink);fon
     </details>
   </section>
 
+  <section class="grp" id="grp-env" aria-labelledby="h-env">
+    <h2 id="h-env"><i class="n">5</i>دراسة بيئية سريعة (الشمس والرياح)</h2>
+    <p class="note">فرز أولي يقارن زوايا الشبكة بحسب إشعاع الشمس الصيفي واتجاه الرياح في الموقع، ثم يقترح الزاوية الأنسب. للقرار النهائي راجعه بمحاكاة تفصيلية.</p>
+    <div class="grid2">
+      <label class="fld stack"><span>خط العرض</span><input id="env-lat" type="number" inputmode="decimal" min="-66" max="66" step="0.01" value="30.04"></label>
+      <label class="fld stack"><span>خط الطول</span><input id="env-lon" type="number" inputmode="decimal" min="-180" max="180" step="0.01" value="31.24"></label>
+    </div>
+    <p class="note" id="env-loc"></p>
+    <div class="lbl sp">بيانات الرياح</div>
+    <div class="seg" role="radiogroup" aria-label="مصدر بيانات الرياح">
+      <input type="radio" name="wsrc" id="ws-man" value="manual" checked><label for="ws-man">اتجاه سائد</label>
+      <input type="radio" name="wsrc" id="ws-net" value="net"><label for="ws-net">جلب من الإنترنت</label>
+    </div>
+    <div id="ws-pane-man" class="pane">
+      <label class="fld stack"><span>الرياح السائدة تهب من</span>
+        <select id="env-wdir" aria-label="اتجاه الرياح السائدة">
+          <option value="0">الشمال</option><option value="45">الشمال الشرقي</option><option value="90">الشرق</option><option value="135">الجنوب الشرقي</option>
+          <option value="180">الجنوب</option><option value="225">الجنوب الغربي</option><option value="270">الغرب</option><option value="315" selected>الشمال الغربي</option>
+        </select></label>
+    </div>
+    <div id="ws-pane-net" class="pane" hidden>
+      <label class="fld stack"><span>موسم الرياح</span>
+        <select id="env-season" aria-label="موسم الرياح">
+          <option value="summer" selected>الصيف (يونيو–سبتمبر)</option><option value="winter">الشتاء (ديسمبر–فبراير)</option>
+          <option value="spring">الربيع، موسم الأتربة (مارس–مايو)</option><option value="all">السنة كلها</option>
+        </select></label>
+      <button type="button" id="env-fetch" class="btn">جلب وردة الرياح (آخر 3 سنوات)</button>
+    </div>
+    <p class="note" id="env-wnote" role="status"></p>
+    <div class="rose" id="env-rose" hidden></div>
+    <div class="lbl sp">هدف الرياح</div>
+    <div class="seg" role="radiogroup" aria-label="هدف الرياح">
+      <input type="radio" name="wmode" id="wm-vent" value="vent" checked><label for="wm-vent">تهوية صيفية</label>
+      <input type="radio" name="wmode" id="wm-shelter" value="shelter"><label for="wm-shelter">حماية من الأتربة والبرد</label>
+    </div>
+    <label class="rng"><span>أهمية الشمس</span><input id="env-w" type="range" min="0" max="100" step="10" value="60" aria-label="أهمية الشمس مقابل الرياح"><output id="env-w-v">60%</output></label>
+    <button type="button" id="env-run" class="btn primary">حلّل الزوايا</button>
+    <div id="env-out" hidden>
+      <div class="env-sum" id="env-sum"></div>
+      <div class="env-chart" id="env-chart" role="img" aria-label="منحنى درجة كل زاوية للشبكة"></div>
+      <ul class="env-leg" id="env-leg"></ul>
+      <div class="row" id="env-top"></div>
+      <button type="button" id="env-apply" class="btn primary">طبّق الزاوية الأفضل</button>
+      <p class="note" id="env-delta" role="status"></p>
+      <p class="note">الدرجة نسبية بين الزوايا المقارنة (1 = الأفضل). لا تحسب ظلال المباني على بعضها ولا تسارع الهواء في الأزقة، وبيانات الرياح تصف التدفق الإقليمي العام.</p>
+    </div>
+    <p class="note" id="env-attr" hidden>بيانات الرياح: Open-Meteo.com (ترخيص CC BY 4.0، للاستخدام غير التجاري).</p>
+  </section>
+
   <section class="grp" id="grp-bg" aria-labelledby="h-bg">
-    <h2 id="h-bg"><i class="n">5</i>الخلفية الفضائية</h2>
+    <h2 id="h-bg"><i class="n">6</i>الخلفية الفضائية</h2>
     <label class="file slim" for="bg-file"><span class="file-t" id="bg-file-t">أضف صورة فضائية</span><span class="file-s">لقطة شاشة من Google Earth أو أي صورة جوية (JPG أو PNG)</span></label>
     <input id="bg-file" type="file" accept="image/*">
     <div id="bg-ctl" hidden>
@@ -181,6 +240,7 @@ html,body{height:100%;margin:0}body{background:var(--paper);color:var(--ink);fon
     <div class="row">
       <button type="button" id="btn-zip" class="btn primary">ملف DXF وKML (ZIP)</button>
       <button type="button" id="btn-png" class="btn">صورة PNG</button>
+      <button type="button" id="btn-share" class="btn" hidden>مشاركة الصورة</button>
     </div>
     <p class="note" id="export-note">الملف المضغوط يحوي DXF بالمتر للأوتوكاد. إن كانت الأرض من KMZ يضاف KML وGeoJSON بالإحداثيات الحقيقية.</p>
   </section>
@@ -211,9 +271,14 @@ html,body{height:100%;margin:0}body{background:var(--paper);color:var(--ink);fon
   </details>
   <div class="startbar" id="startbar" hidden>
     <div class="sb-t"><b>ابدأ بتحديد الأرض</b><span>انتقل إلى موقعك ثم انقر على الخريطة لرسم الحدود، أو ارفع KMZ.</span></div>
-    <form class="sb-s" id="sb-form" role="search"><input id="sb-geo" type="search" placeholder="اسم مدينة أو حي، أو إحداثيات" aria-label="ابحث عن مكان" autocomplete="off"><button type="submit" class="btn">انتقال</button></form>
+    <form class="sb-s" id="sb-form" role="search"><input id="sb-geo" type="search" placeholder="اسم مدينة أو حي، أو إحداثيات" aria-label="ابحث عن مكان" autocomplete="off"><button type="button" id="sb-me" class="btn icon" aria-label="موقعي" title="موقعي"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><button type="submit" class="btn">انتقال</button></form>
     <p class="sb-m" id="sb-msg" role="status"></p>
     <div class="sb-b"><button type="button" id="sb-kmz" class="btn primary">ارفع KMZ</button><button type="button" id="sb-sample" class="btn">جرّب أرضًا تجريبية</button></div>
+  </div>
+  <div class="drawbar" id="drawbar" role="toolbar" aria-label="أدوات الرسم" hidden>
+    <button type="button" id="db-undo" class="btn">تراجع</button>
+    <button type="button" id="db-finish" class="btn primary">إنهاء الرسم</button>
+    <button type="button" id="db-cancel" class="btn">إلغاء</button>
   </div>
   <div class="tag" id="tag"></div>
   <div class="hint" id="hint" role="status"></div>
@@ -228,6 +293,7 @@ html,body{height:100%;margin:0}body{background:var(--paper);color:var(--ink);fon
 <script src="io.js"></script>
 <script src="basemap.js"></script>
 <script src="i18n.js"></script>
+<script src="env.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

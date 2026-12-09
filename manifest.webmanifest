@@ -1,0 +1,12 @@
+{
+  "name": "تقسيم الأراضي واختبار أثر الكود العمراني",
+  "short_name": "تقسيم الأراضي",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#EBEFED",
+  "theme_color": "#15232D",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

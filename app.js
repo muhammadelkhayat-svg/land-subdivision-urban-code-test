@@ -1,11 +1,15 @@
 /* app.js — واجهة «تقسيم الأراضي واختبار أثر الكود العمراني» */
 (function () {
   'use strict';
-  const E = window.Planner, IO = window.PlanIO, BM = window.Basemap, I18N = window.I18N, T = I18N.T;
+  const E = window.Planner, IO = window.PlanIO, BM = window.Basemap, I18N = window.I18N, T = I18N.T, Env = window.Env;
   const $ = s => document.querySelector(s), $$ = s => Array.from(document.querySelectorAll(s));
   const fmt = (n, d = 0) => Number(n).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
   const val = name => { const el = document.querySelector('input[name="' + name + '"]:checked'); return el ? el.value : ''; };
   const CATS = ['a', 'b', 'c', 'i', 's'];
+  // وحدة المساحة: فدان (مصر) أو هكتار
+  const unitM2 = () => st.unit === 'ha' ? 10000 : E.FEDDAN;
+  const inUnit = m2 => m2 / unitM2();
+  const unitWord = () => st.unit === 'ha' ? T('هكتار') : T('فدان');
   const catName = c => ({ a: T('مختلط على الطريق A'), b: T('مختلط على الطريق B (ترام)'), c: T('مختلط على الشارع C'), i: T('سكني داخل المديول'), s: T('مركز خدمات') })[c];
   const RESTAT = new Set(['fA', 'fB', 'fC', 'fI', 'fS', 'comFloors', 'aptArea']);
 
@@ -19,7 +23,9 @@
     view: { cx: 0, cy: 0, k: 1 },
     anchor: IO.makeProjection(CAIRO.lon, CAIRO.lat),
     bg: null, fadeUser: null, adjust: false, tilesOn: false, pendingOverlay: null,
-    colorMode: 'use', custom: {}, hover: null
+    colorMode: 'use', custom: {}, hover: null,
+    unit: 'fed', unitUser: false, sheet: 'half',
+    env: { rose: null, raw: null, rawKey: '', scan: null, manualLoc: false, applied: null }
   };
   const F = {};
   $$('input[data-k]').forEach(i => { F[i.dataset.k] = i; });
@@ -106,7 +112,7 @@
   function legendItems() {
     const C = colors, out = [];
     const add = (k, label) => out.push({ k, label, color: C[k], edit: true });
-    add('ring', T('الطريق المحيط')); add('a', T('الطريق A (رئيسي)')); add('b', T('الطريق B')); add('tram', T('ترام')); add('c', T('الشارع C (سيارات)')); add('path', T('شوارع المشاة (فراغات داخلية)'));
+    add('ring', T('الطريق المحيط')); add('a', T('الطريق A (رئيسي)')); add('b', T('الطريق B (ترام)')); add('tram', T('ترام')); add('c', T('الشارع C (سيارات)')); add('path', T('شوارع المشاة (فراغات داخلية)'));
     out.push({ sep: true });
     if (st.colorMode === 'height') {
       for (const [c, l] of [['a', T('على الطريق A')], ['b', T('على الطريق B')], ['c', T('على الشارع C')], ['i', T('داخل المديول')], ['s', T('خدمات')]]) out.push({ k: 'h_' + c, label: T('{0} · {1} دور', l, floorsOf(c)), color: heightColor(floorsOf(c)), edit: false });
@@ -174,17 +180,30 @@
       }
     }
     // سهم الشمال
-    const narrow = w < 600, nx = o.northX !== undefined ? o.northX : (narrow ? 30 : 90), ny = o.northX !== undefined ? 56 : (narrow ? h - 96 : 56);
-    const halo = (fn) => { g.save(); g.strokeStyle = 'rgba(255,255,255,.8)'; g.fillStyle = 'rgba(255,255,255,.8)'; g.lineWidth = 4 * u; g.lineJoin = 'round'; fn(); g.restore(); };
+    const narrow = w < 600, nx0 = o.northX !== undefined ? o.northX : (narrow ? 30 : 90), nx = o.northX === undefined && isEn() ? w - nx0 : nx0, ny = o.northX !== undefined ? 56 : (narrow ? h - 96 : 56);
+    const dk = parseInt(String(C.text).slice(1, 3), 16) > 128, haloC = dk ? 'rgba(11,18,24,.78)' : 'rgba(255,255,255,.8)';   // نص فاتح في الوضع الداكن يحتاج خلفية داكنة
+    const halo = (fn) => { g.save(); g.strokeStyle = haloC; g.fillStyle = haloC; g.lineWidth = 4 * u; g.lineJoin = 'round'; fn(); g.restore(); };
+    const skipN = narrow && o.northX === undefined && st.drawing && st.draft.length > 0;   // شريط الرسم السفلي يغطي موضع السهم على الجوال
+    if (!skipN) {
     if (based) halo(() => { g.beginPath(); g.moveTo(nx, ny + 18 * u); g.lineTo(nx, ny - 14 * u); g.stroke(); g.beginPath(); g.moveTo(nx, ny - 20 * u); g.lineTo(nx - 6 * u, ny - 8 * u); g.lineTo(nx + 6 * u, ny - 8 * u); g.closePath(); g.fill(); g.stroke(); });
     g.strokeStyle = C.text; g.fillStyle = C.text; g.lineWidth = 1.5 * u; g.globalAlpha = 0.9;
     g.beginPath(); g.moveTo(nx, ny + 18 * u); g.lineTo(nx, ny - 14 * u); g.stroke();
     g.beginPath(); g.moveTo(nx, ny - 20 * u); g.lineTo(nx - 6 * u, ny - 8 * u); g.lineTo(nx + 6 * u, ny - 8 * u); g.closePath(); g.fill();
     g.font = '600 ' + 12 * u + 'px ' + FONT; g.textAlign = 'center'; g.textBaseline = 'top'; g.direction = isEn() ? 'ltr' : 'rtl'; g.fillText(T('شمال'), nx, ny + 22 * u);
     g.globalAlpha = 1;
+    // سهم الرياح السائدة (يظهر بعد تشغيل الدراسة البيئية مع بيانات رياح)
+    const sc = st.env.scan, wr = sc && sc.hasWind ? currentRose() : null;
+    if (wr && res) {
+      const to = (wr.dominant + 180) * D2R, ux = Math.sin(to), uy = -Math.cos(to), wx = nx + (o.northX === undefined && isEn() ? -58 : 58) * u, wy = ny + (narrow && o.northX === undefined ? -28 : 2) * u, L2 = 17 * u;
+      const arrow = () => { g.beginPath(); g.moveTo(wx - ux * L2, wy - uy * L2); g.lineTo(wx + ux * L2, wy + uy * L2); g.stroke(); g.beginPath(); g.moveTo(wx + ux * (L2 + 6 * u), wy + uy * (L2 + 6 * u)); g.lineTo(wx + ux * (L2 - 6 * u) - uy * 6 * u, wy + uy * (L2 - 6 * u) + ux * 6 * u); g.lineTo(wx + ux * (L2 - 6 * u) + uy * 6 * u, wy + uy * (L2 - 6 * u) - ux * 6 * u); g.closePath(); g.fill(); };
+      if (based) halo(arrow);
+      g.strokeStyle = C.tram; g.fillStyle = C.tram; g.lineWidth = 2 * u; g.lineJoin = 'round'; arrow();
+      g.fillStyle = C.text; g.font = '600 ' + 11 * u + 'px ' + FONT; g.textAlign = 'center'; g.textBaseline = 'top'; g.fillText(T('الرياح'), wx, wy + 20 * u);
+    }
+    }
     // مقياس الرسم
     const len = niceStep(120 * u / v.k), bw = len * v.k, bx = w / 2 - bw / 2, by = h - (o.scaleBottom || 40);
-    if (based) { g.fillStyle = 'rgba(255,255,255,.7)'; g.fillRect(bx - 8 * u, by - 26 * u, bw + 16 * u, 34 * u); }
+    if (based) { g.fillStyle = dk ? 'rgba(11,18,24,.7)' : 'rgba(255,255,255,.7)'; g.fillRect(bx - 8 * u, by - 26 * u, bw + 16 * u, 34 * u); }
     g.strokeStyle = C.text; g.lineWidth = 2 * u; g.beginPath();
     g.moveTo(bx, by - 5 * u); g.lineTo(bx, by); g.lineTo(bx + bw, by); g.lineTo(bx + bw, by - 5 * u); g.stroke();
     g.fillStyle = C.text; g.textAlign = 'center'; g.textBaseline = 'bottom'; g.font = '500 ' + 12 * u + 'px ' + FONT; g.direction = isEn() ? 'ltr' : 'rtl';
@@ -383,7 +402,7 @@
       if (r.ok) { st.res = r; st.err = r.stats.nPlots ? null : 'none'; }
       else { st.res = null; st.err = r.error; }
     }
-    st.hideRes = false; st.hover = null; hideTip(); buildPaths(); renderAll(); draw();
+    st.hideRes = false; st.hover = null; hideTip(); buildPaths(); renderAll(); draw(); envRefresh();
   }
   function fastStats() {   // تغيير الأدوار أو مساحة الشقة لا يغيّر الهندسة
     if (!st.res) return false;
@@ -401,13 +420,15 @@
     $('#k-pop').textContent = fmt(s.population);
     $('#k-units').textContent = fmt(s.units);
     $('#k-bld').textContent = fmt(s.nPlots);
-    $('#k-area').textContent = fmt(s.feddan, s.feddan < 100 ? 1 : 0);
+    const ar = inUnit(s.siteArea);
+    $('#k-area').textContent = fmt(ar, ar < 100 ? 1 : 0);
+    $('#k-area-l').textContent = T('مساحة الأرض ({0})', unitWord());
   }
   function renderSum() {
     const ul = $('#sum'); ul.textContent = '';
     if (!st.res) return;
     const s = st.res.stats;
-    for (const [n, t, hot] of [[fmt(s.population), T('السكان المتوقع'), 1], [fmt(s.units), T('إجمالي الشقق'), 1], [fmt(s.nPlots), T('قطعة (مبنى)')], [fmt(s.feddan, s.feddan < 100 ? 1 : 0), T('فدان')]]) {
+    for (const [n, t, hot] of [[fmt(s.population), T('السكان المتوقع'), 1], [fmt(s.units), T('إجمالي الشقق'), 1], [fmt(s.nPlots), T('عدد المباني')], [fmt(inUnit(s.siteArea), inUnit(s.siteArea) < 100 ? 1 : 0), unitWord()]]) {
       const li = document.createElement('li'), b = document.createElement('b'); b.textContent = n; if (hot) li.className = 'hot'; li.append(b, t); ul.append(li);
     }
   }
@@ -441,13 +462,14 @@
       '<dt>' + T('مسطحات الخدمات') + '</dt><dd>' + T('{0} ألف م²', k(s.gfaSrv)) + '</dd>' +
       '<dt>' + T('أفنية مشتركة (حدائق السكان)') + '</dt><dd>' + T('{0} فناء · {1} هكتار', fmt(s.nCourt), fmt(s.courtArea / 1e4, 1)) + '</dd>' +
       '<dt>' + T('عرض الفناء') + '</dt><dd>' + T('{0} م', fmt(2 * res.opts.rear, 0)) + '</dd>' +
-      '<dt>' + T('مساحة الأرض') + '</dt><dd>' + T('{0} كم² · {1} فدان', fmt(s.km2, s.km2 < 10 ? 2 : 1), fmt(s.feddan)) + '</dd>' +
+      '<dt>' + T('مساحة الأرض') + '</dt><dd>' + T('{0} كم² · {1} {2}', fmt(s.km2, s.km2 < 10 ? 2 : 1), fmt(inUnit(s.siteArea)), unitWord()) + '</dd>' +
       '<dt>' + T('المديولات') + '</dt><dd>' + T('{0} ({1} كاملة)', fmt(s.nModules), fmt(s.nFull)) + '</dd>' +
       '<dt>' + T('الطريق A') + '</dt><dd>' + km(s.lenA) + '</dd>' +
       '<dt>' + T('الطريق B والترام') + '</dt><dd>' + km(s.lenB) + '</dd>' +
       '<dt>' + T('الشارع C') + '</dt><dd>' + km(s.lenC) + '</dd>' +
       '<dt>' + T('نسبة البناء') + '</dt><dd>' + fmt(s.coverage * 100) + '%</dd>' +
-      '<dt>' + T('الكثافة السكانية') + '</dt><dd>' + T('{0} نسمة/فدان', fmt(s.density)) + '</dd>' +
+      '<dt>' + T('الكثافة السكانية') + '</dt><dd>' + T('{0} نسمة/{1}', fmt(s.population / inUnit(s.siteArea)), unitWord()) + '</dd>' +
+      '<dt>' + T('معامل الكثافة البنائية (FAR)') + '</dt><dd>' + fmt(s.far, 2) + '</dd>' +
       '<dt>' + T('المساحة المفتوحة للفرد') + '</dt><dd>' + T('{0} م²', fmt(openPerCap(s), 1)) + '</dd>' +
       '<dt>' + T('اتجاه الشبكة') + '</dt><dd>' + fmt(((res.angle % 180) + 180) % 180, 0) + '°</dd></dl>' +
       '<div><div class="lbl" style="margin-bottom:6px">' + T('توزيع المساحات') + '</div><div class="split" role="img" aria-label="' + T('توزيع المساحات') + '">' +
@@ -462,7 +484,7 @@
     tag.textContent = '';
     if (!st.poly) { n.textContent = st.drawing ? T('عدد النقاط: {0}', st.draft.length) : ''; return; }
     const a = Math.abs(E.ringArea(st.poly)), L = E.ringLength(st.poly);
-    n.textContent = T('المساحة {0} م² ({1} فدان) · المحيط {2} م', fmt(a), fmt(a / E.FEDDAN, 1), fmt(L));
+    n.textContent = T('المساحة {0} م² ({1} {3}) · المحيط {2} م', fmt(a), fmt(inUnit(a), 1), fmt(L), unitWord());
     if (st.sample) tag.textContent = T('أرض تجريبية. ارسم أرضك أو ارفع ملف KMZ.');
     else if (st.geo) { const b = document.createElement('b'); b.textContent = st.geo.name; tag.append(T('الأرض') + ': ', b); }
   }
@@ -486,7 +508,7 @@
     const h = $('#hint');
     h.classList.remove('fade'); void h.offsetWidth; if (!st.drawing && !st.adjust) h.classList.add('fade');
     if (st.adjust) h.textContent = T('اسحب لتحريك الصورة، والعجلة لتكبيرها.');
-    else if (st.drawing) h.textContent = st.draft.length < 3 ? T('انقر لإضافة نقاط الحدود ({0}).', st.draft.length) : T('انقر النقطة الأولى أو اضغط Enter لإغلاق المضلع ({0} نقاط).', st.draft.length);
+    else if (st.drawing) h.textContent = st.draft.length < 3 ? T('انقر لإضافة نقاط الحدود ({0}).', st.draft.length) : (matchMedia('(pointer:coarse)').matches ? T('انقر النقطة الأولى أو اضغط «إنهاء الرسم» لإغلاق المضلع ({0} نقاط).', st.draft.length) : T('انقر النقطة الأولى أو اضغط Enter لإغلاق المضلع ({0} نقاط).', st.draft.length));
     else if (st.poly && !st.geo) h.textContent = T('اسحب النقاط الحمراء لتعديل الحدود. مرّر المؤشر على أي مبنى لترى استعماله وارتفاعه.');
     else if (st.geo) h.textContent = T('العجلة للتقريب والسحب للتحريك. مرّر المؤشر على أي مبنى لتفاصيله.');
     else h.textContent = '';
@@ -570,6 +592,9 @@
   const geoMsg = (...a) => { geoState = a.length ? a : null; renderGeoMsg(); };
   // ينقل الخريطة إلى مكان. أرض مرسومة بلا إحداثيات تُوضع مركزها هناك، وموقع KMZ له إحداثياته فيُكتفى بتحريك العرض.
   function flyTo(lon, lat, spanM) {
+    flyTo0(lon, lat, spanM); syncEnvLoc();
+  }
+  function flyTo0(lon, lat, spanM) {
     const p = pads(), k = Math.min(W - p.x, H - p.top - p.bot) / Math.max(200, spanM);
     if (st.geo) { const q = st.geo.proj.fwd(lon, lat); setView(q[0], q[1], k); return; }
     if (st.poly && !st.drawing) {
@@ -605,25 +630,26 @@
 
   /* ---------- الرسم اليدوي ---------- */
   function setSrc(v) { $('#src-' + v).checked = true; $('#pane-draw').hidden = v !== 'draw'; $('#pane-kmz').hidden = v !== 'kmz'; }
-  function setDrawButtons() { $('#draw-idle').hidden = st.drawing; $('#draw-active').hidden = !st.drawing; $('#rand-area').hidden = st.drawing; $('#btn-finish').disabled = st.draft.length < 3; $('#btn-undo').disabled = !st.draft.length; }
+  function setDrawButtons() { $('#draw-idle').hidden = st.drawing; $('#draw-active').hidden = !st.drawing; $('#rand-area').hidden = st.drawing; $('#btn-finish').disabled = st.draft.length < 3; $('#btn-undo').disabled = !st.draft.length;
+    $('#drawbar').hidden = !(st.drawing && st.draft.length); $('#db-finish').disabled = st.draft.length < 3; $('#db-undo').disabled = !st.draft.length; }
   function startDraw() {
     st.backup = { poly: st.poly, geo: st.geo, sample: st.sample };
     st.poly = null; st.geo = null; st.sample = false; st.res = null; st.paths = null; st.err = null; st.drawing = true; st.draft = []; st.adjust = false;
-    hideTip(); setSrc('draw'); setDrawButtons(); renderAll(); draw(); cv.focus();
+    hideTip(); setSrc('draw'); setDrawButtons(); renderAll(); draw(); cv.focus(); if (sheetOn()) setSheet('peek');
   }
   function finishDraw() {
     if (st.draft.length < 3) return;
     st.poly = st.draft.map(p => p.slice()); st.drawing = false; st.draft = []; st.backup = null;
-    setDrawButtons(); replan();
+    setDrawButtons(); replan(); if (sheetOn()) setSheet('half');
   }
   function cancelDraw() {
     if (st.backup) { st.poly = st.backup.poly; st.geo = st.backup.geo; st.sample = st.backup.sample; st.backup = null; }
-    st.drawing = false; st.draft = []; setDrawButtons(); replan();
+    st.drawing = false; st.draft = []; setDrawButtons(); replan(); if (sheetOn() && st.sheet === 'peek') setSheet('half');
   }
   function undoPoint() { st.draft.pop(); setDrawButtons(); renderAll(); draw(); }
   function randomSite() {
-    const fed = Math.min(60000, Math.max(5, parseFloat($('#f-randfed').value) || 25));
-    st.poly = E.randomSite(fed * E.FEDDAN); st.geo = null; st.sample = false; st.drawing = false; st.draft = [];
+    const m2 = Math.min(60000 * E.FEDDAN, Math.max(5 * E.FEDDAN, (parseFloat($('#f-randfed').value) || 25) * unitM2()));
+    st.poly = E.randomSite(m2); st.geo = null; st.sample = false; st.drawing = false; st.draft = [];
     setSrc('draw'); setDrawButtons(); replan(); homeView();
   }
 
@@ -773,7 +799,7 @@
       st.pendingOverlay = ovs.length ? { buf, ov: ovs[0] } : null;
       st.cands = feats;
       const sel = $('#pick-site'); sel.textContent = '';
-      feats.forEach((ft, i) => { const op = document.createElement('option'); op.value = i; op.textContent = ft.name + ' (' + T('{0} فدان', fmt(ft.area / E.FEDDAN, 1)) + ')'; sel.append(op); });
+      feats.forEach((ft, i) => { const op = document.createElement('option'); op.value = i; op.textContent = ft.name + ' (' + fmt(inUnit(ft.area), 1) + ' ' + unitWord() + ')'; sel.append(op); });
       $('#pick-wrap').hidden = feats.length < 2;
       useCandidate(0, f.name);
     } catch (err) {
@@ -828,17 +854,21 @@
     if (st.geo) files.push({ name: 'land-subdivision.kml', text: IO.toKML(exp, st.geo.proj, T('تقسيم الأراضي واختبار أثر الكود العمراني'), I18N.lang()) }, { name: 'land-subdivision.geojson', text: IO.toGeoJSON(exp, st.geo.proj, I18N.lang()) });
     save('land-subdivision.zip', new Blob([await IO.makeZip(files)], { type: 'application/zip' }), extra);
   });
-  $('#btn-png').addEventListener('click', async () => {
-    if (!st.res) return;
+  async function makePng() {
     const b = boundsOf(st.res.ring), bw = b.x1 - b.x0, bh = b.y1 - b.y0;
     const w = 2400, h = Math.round(w * Math.min(1.1, Math.max(0.6, (bh + 120) / (bw + 120))));
     const k = Math.min((w - 240) / bw, (h - 300) / bh), v = { cx: (b.x0 + b.x1) / 2, cy: (b.y0 + b.y1) / 2 - 20 / k, k };
-    flash(T('جارٍ تجهيز الصورة…'));
     const oc = document.createElement('canvas'); oc.width = w; oc.height = h;
     const bm = bmOpts(BM.tainted, true);
     if (bm.tiles) await BM.prefetch(w, h, v, bm.tiles, 9000);
     drawTo(oc.getContext('2d'), w, h, 1, v, { legend: 26, northX: 120, scaleBottom: 70, labels: false, ui: 2.2, bm });
-    oc.toBlob(blob => { if (blob) save('land-subdivision.png', blob); else flash(T('تعذّر إنشاء الصورة.')); }, 'image/png');
+    return new Promise(res => oc.toBlob(b2 => res(b2), 'image/png'));
+  }
+  $('#btn-png').addEventListener('click', async () => {
+    if (!st.res) return;
+    flash(T('جارٍ تجهيز الصورة…'));
+    const blob = await makePng();
+    if (blob) save('land-subdivision.png', blob); else flash(T('تعذّر إنشاء الصورة.'));
   });
 
   /* ---------- ربط عناصر الشريط الجانبي ---------- */
@@ -900,10 +930,218 @@
     const lb = $('#lang-btn'); lb.textContent = en ? 'ع' : 'EN'; lb.lang = en ? 'ar' : 'en';
     lb.setAttribute('aria-label', en ? 'التبديل إلى العربية' : 'Switch to English'); lb.title = en ? 'العربية' : 'English';
     st.hover = null; hideTip();
-    renderStatic(); setDrawButtons(); renderAll(); renderGeoMsg(); draw();
+    if (!st.unitUser) setUnit(en ? 'ha' : 'fed', false);
+    updateUnitUI(); renderRose(); syncEnvLoc();
+    renderStatic(); setDrawButtons(); renderAll(); renderGeoMsg(); if (st.env.scan && st.res) runEnv(); draw();
     try { localStorage.setItem('lang', l); } catch (e) { /* التخزين غير متاح */ }
   }
   $('#lang-btn').addEventListener('click', () => applyLang(isEn() ? 'ar' : 'en'));
+
+  /* ---------- وحدة المساحة ---------- */
+  function setUnit(u, byUser) {
+    if (u === st.unit) { if (byUser) st.unitUser = true; return; }
+    const old = unitM2(); st.unit = u; if (byUser) st.unitUser = true;
+    const f = $('#f-randfed'), v = parseFloat(f.value);
+    if (isFinite(v)) { const nv = v * old / unitM2(); f.value = nv >= 50 ? Math.round(nv / 5) * 5 : Math.round(nv * 10) / 10; }
+    f.min = 5 * E.FEDDAN / unitM2() >= 50 ? Math.round(5 * E.FEDDAN / unitM2()) : 5;
+    updateUnitUI(); renderAll(); draw();
+    if (byUser) { try { localStorage.setItem('unit', u); } catch (e) { /* التخزين غير متاح */ } }
+  }
+  function updateUnitUI() {
+    const b = $('#unit-btn'), next = st.unit === 'ha' ? 'فدان' : 'هكتار';
+    b.textContent = unitWord(); b.setAttribute('aria-label', T('تبديل وحدة المساحة إلى {0}', T(next))); b.title = b.getAttribute('aria-label');
+    $('#rand-unit').textContent = unitWord();
+  }
+  $('#unit-btn').addEventListener('click', () => setUnit(st.unit === 'ha' ? 'fed' : 'ha', true));
+
+  /* ---------- لوحة الإعدادات السفلية على الجوال ---------- */
+  const side = $('#side'), grip = $('#grip');
+  const sheetOn = () => matchMedia('(max-width:820px)').matches && !matchMedia('(max-height:520px) and (orientation:landscape)').matches;
+  const sheetPx = () => { const h = window.innerHeight; return { peek: 96, half: Math.round(h * 0.44), full: Math.round(h * 0.9) }; };
+  function setSheet(name, px) {
+    if (!sheetOn()) { side.style.removeProperty('--sheet-h'); return; }
+    st.sheet = name || st.sheet;
+    side.style.setProperty('--sheet-h', (px !== undefined ? px : sheetPx()[st.sheet]) + 'px');
+    grip.setAttribute('aria-expanded', st.sheet === 'peek' ? 'false' : 'true');
+  }
+  {
+    let drag = null;
+    grip.addEventListener('pointerdown', e => {
+      if (!sheetOn()) return;
+      grip.setPointerCapture(e.pointerId); drag = { y0: e.clientY, h0: side.offsetHeight, t0: performance.now(), moved: false, y: e.clientY, t: performance.now() };
+      side.classList.add('dragging');
+    });
+    grip.addEventListener('pointermove', e => {
+      if (!drag) return;
+      const P = sheetPx(), h = Math.max(P.peek, Math.min(P.full, drag.h0 + drag.y0 - e.clientY));
+      if (Math.abs(e.clientY - drag.y0) > 6) drag.moved = true;
+      drag.vy = (drag.y - e.clientY) / Math.max(1, performance.now() - drag.t); drag.y = e.clientY; drag.t = performance.now();
+      if (drag.moved) side.style.setProperty('--sheet-h', h + 'px');
+    });
+    const end = e => {
+      if (!drag) return;
+      const d = drag; drag = null; side.classList.remove('dragging');
+      const P = sheetPx(), order = ['peek', 'half', 'full'];
+      if (!d.moved) { setSheet(st.sheet === 'peek' ? 'half' : st.sheet === 'half' ? 'full' : 'half'); return; }
+      const h = side.offsetHeight + (d.vy || 0) * 180;
+      setSheet(order.reduce((a, k) => Math.abs(P[k] - h) < Math.abs(P[a] - h) ? k : a, 'half'));
+    };
+    grip.addEventListener('pointerup', end); grip.addEventListener('pointercancel', end);
+    grip.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSheet(st.sheet === 'peek' ? 'half' : st.sheet === 'half' ? 'full' : 'half'); } });
+    window.addEventListener('resize', () => setSheet());
+  }
+  $('#db-finish').addEventListener('click', finishDraw);
+  $('#db-undo').addEventListener('click', undoPoint);
+  $('#db-cancel').addEventListener('click', cancelDraw);
+
+  /* ---------- موقعي ---------- */
+  function locateMe() {
+    if (!navigator.geolocation) { geoMsg('هذا المتصفح لا يدعم تحديد الموقع.'); return; }
+    geoMsg('جارٍ تحديد موقعك…');
+    navigator.geolocation.getCurrentPosition(
+      pos => { flyTo(pos.coords.longitude, pos.coords.latitude, 1500); geoMsg('انتقلت إلى موقعك الحالي.'); },
+      err => (err && err.code === 1 ? geoMsg('لم يُسمح بتحديد الموقع. فعّله من إعدادات المتصفح.') : geoMsg('تعذّر تحديد موقعك الآن.')),
+      { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 });
+  }
+  $('#geo-me').addEventListener('click', locateMe);
+  $('#sb-me').addEventListener('click', locateMe);
+
+  /* ---------- الدراسة البيئية السريعة ---------- */
+  const DIRS8 = ['الشمال', 'الشمال الشرقي', 'الشرق', 'الجنوب الشرقي', 'الجنوب', 'الجنوب الغربي', 'الغرب', 'الشمال الغربي'];
+  const dir8 = az => T(DIRS8[Math.round((((az % 360) + 360) % 360) / 45) % 8]);
+  const D2R = Math.PI / 180, num = x => '<span class="num">' + x + '</span>';
+  function siteLonLat() {
+    const pts = st.poly && st.poly.length ? st.poly : [[0, 0]]; let cx = 0, cy = 0;
+    for (const p of pts) { cx += p[0]; cy += p[1]; }
+    const ll = projNow().inv(cx / pts.length, cy / pts.length); return { lon: ll[0], lat: ll[1] };
+  }
+  function syncEnvLoc() {
+    if (!st.env.manualLoc) { const c = siteLonLat(); $('#env-lat').value = c.lat.toFixed(2); $('#env-lon').value = c.lon.toFixed(2); }
+    $('#env-loc').textContent = st.env.manualLoc ? T('إحداثيات أدخلتَها يدويًا.') : st.geo ? T('الإحداثيات من ملف KMZ.') : st.sample ? T('أرض تجريبية: الإحداثيات افتراضية (القاهرة).') : T('الإحداثيات من مرجع الخريطة الحالي. عدّلها إن لزم.');
+  }
+  function currentRose() {
+    return val('wsrc') === 'net' ? st.env.rose : Env.roseDominant(+$('#env-wdir').value, 35);
+  }
+  const SEASONS = { summer: [6, 7, 8, 9], winter: [12, 1, 2], spring: [3, 4, 5], all: null };
+  function buildRoseFromRaw() {
+    const r = st.env.raw; if (!r) { st.env.rose = null; return; }
+    const ro = Env.roseFromSamples(r.dir, r.spd, r.time, SEASONS[$('#env-season').value]);
+    st.env.rose = ro.source === 'none' ? null : ro;
+  }
+  function roseSvg(r) {
+    const R = 64, c = 75, mx = Math.max.apply(null, r.freq) || 1, imax = r.freq.indexOf(mx);
+    let g = '<circle cx="75" cy="75" r="' + R + '" fill="none" stroke="currentColor" stroke-opacity=".25"/><circle cx="75" cy="75" r="' + R / 2 + '" fill="none" stroke="currentColor" stroke-opacity=".18" stroke-dasharray="2 3"/>';
+    for (let i = 0; i < 16; i++) {
+      const len = 6 + (R - 8) * r.freq[i] / mx, a1 = (i * 22.5 - 9) * D2R, a2 = (i * 22.5 + 9) * D2R;
+      const pt = (a, l) => (c + l * Math.sin(a)).toFixed(1) + ',' + (c - l * Math.cos(a)).toFixed(1);
+      g += '<path d="M75,75 L' + pt(a1, len) + ' L' + pt(a2, len) + ' Z" fill="' + (i === imax ? 'var(--accent)' : 'currentColor') + '" fill-opacity="' + (i === imax ? '.85' : '.45') + '"/>';
+    }
+    return '<svg viewBox="0 0 150 150" role="img" aria-label="' + T('وردة الرياح (من أين تهب)') + '">' + g + '<text x="75" y="9" text-anchor="middle" font-size="10" fill="currentColor" font-weight="700">N</text></svg>';
+  }
+  function renderRose() {
+    const r = currentRose(), box = $('#env-rose'), note = $('#env-wnote');
+    box.hidden = !r; box.innerHTML = r ? roseSvg(r) : '';
+    $('#ws-pane-man').hidden = val('wsrc') !== 'manual'; $('#ws-pane-net').hidden = val('wsrc') !== 'net';
+    if (val('wsrc') === 'net') {
+      if (!r) note.textContent = st.env.raw ? T('لا بيانات كافية لهذا الموسم.') : T('اضغط «جلب» لتحميل وردة الرياح، أو اختر الاتجاه يدويًا.');
+      else note.textContent = T('{0} قراءة ساعية · الاتجاه السائد {1} ({2}% من الساعات)', fmt(r.n), dir8(r.dominant), fmt(Math.max.apply(null, r.freq) * 100));
+    } else note.textContent = T('اتجاه تقريبي بتشتت ±35°. الشكل: وردة رياح افتراضية حول الاتجاه المختار.');
+    $('#env-attr').hidden = !(val('wsrc') === 'net' && st.env.raw);
+  }
+  async function fetchWind() {
+    const lat = parseFloat($('#env-lat').value), lon = parseFloat($('#env-lon').value), note = $('#env-wnote');
+    if (!isFinite(lat) || !isFinite(lon)) { note.textContent = T('أدخل خط العرض وخط الطول.'); return; }
+    const key = lat.toFixed(2) + ',' + lon.toFixed(2);
+    if (!(st.env.raw && st.env.rawKey === key)) {
+      note.textContent = T('جارٍ جلب بيانات الرياح…');
+      const y = new Date().getUTCFullYear(), ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 30000);
+      try {
+        const url = 'https://archive-api.open-meteo.com/v1/archive?latitude=' + lat.toFixed(3) + '&longitude=' + lon.toFixed(3) + '&start_date=' + (y - 3) + '-01-01&end_date=' + (y - 1) + '-12-31&hourly=wind_speed_10m,wind_direction_10m&wind_speed_unit=ms&timezone=GMT';
+        const r = await fetch(url, { signal: ctl.signal }); if (!r.ok) throw new Error('http');
+        const j = await r.json(), h = j.hourly;
+        if (!h || !h.time || !h.wind_speed_10m || !h.wind_direction_10m) throw new Error('shape');
+        st.env.raw = { time: h.time, spd: h.wind_speed_10m, dir: h.wind_direction_10m }; st.env.rawKey = key;
+      } catch (e) { st.env.raw = null; note.textContent = T('تعذّر جلب بيانات الرياح (قد تكون الشبكة محجوبة في هذه الصفحة). اختر الاتجاه السائد يدويًا.'); return; }
+      finally { clearTimeout(t); }
+    }
+    buildRoseFromRaw(); renderRose(); runEnv();
+  }
+  function envChart(sc, curTheta) {
+    const w = 320, h = 130, L = 26, R = 8, Tp = 8, B = 22, X = th => L + (w - L - R) * th / 180, Y = v => Tp + (h - Tp - B) * (1 - v);
+    const line = (k, col, dash, wd) => '<polyline fill="none" stroke="' + col + '" stroke-width="' + wd + '"' + (dash ? ' stroke-dasharray="4 3"' : '') + ' stroke-linejoin="round" points="' + sc.rows.map(r => X(r.theta).toFixed(1) + ',' + Y(r[k]).toFixed(1)).join(' ') + '"/>';
+    let g = '';
+    for (const v of [0, 0.5, 1]) g += '<line x1="' + L + '" x2="' + (w - R) + '" y1="' + Y(v) + '" y2="' + Y(v) + '" stroke="currentColor" stroke-opacity=".2"/><text x="' + (L - 4) + '" y="' + (Y(v) + 3) + '" text-anchor="end" font-size="9" fill="currentColor">' + v + '</text>';
+    for (const th of [0, 45, 90, 135, 180]) g += '<text x="' + X(th) + '" y="' + (h - 6) + '" text-anchor="middle" font-size="9" fill="currentColor">' + th + '°</text>';
+    g += line('solar', 'var(--warn)', true, 1.6); if (sc.hasWind) g += line('wind', 'var(--ok)', true, 1.6); g += line('total', 'var(--accent)', false, 2.4);
+    g += '<line x1="' + X(curTheta) + '" x2="' + X(curTheta) + '" y1="' + Tp + '" y2="' + (h - B) + '" stroke="currentColor" stroke-width="1.4" stroke-dasharray="1 3"/>';
+    g += '<circle cx="' + X(sc.best.theta) + '" cy="' + Y(sc.best.total) + '" r="4.5" fill="var(--accent)" stroke="var(--panel)" stroke-width="1.5"/>';
+    return '<svg viewBox="0 0 ' + w + ' ' + h + '" aria-hidden="true">' + g + '</svg>';
+  }
+  function runEnv() {
+    const out = $('#env-out');
+    if (!st.res) { out.hidden = true; $('#env-wnote').textContent = T('ارسم أرضًا أولًا ثم حلّل.'); return; }
+    const lat = parseFloat($('#env-lat').value);
+    if (!isFinite(lat) || Math.abs(lat) > 66) { out.hidden = true; $('#env-loc').textContent = T('خط العرض خارج النطاق المدعوم (±66°).'); return; }
+    const rose = currentRose(), prof = E.envProfile(st.res);
+    const sc = Env.scan(prof, { lat, rose, mode: val('wmode'), wSun: +$('#env-w').value / 100, step: 5 });
+    st.env.scan = sc; out.hidden = false;
+    const cur = ((st.res.angle % 180) + 180) % 180, now = sc.at(cur), b = sc.best, d = Env.describe(b.theta);
+    const sc2 = x => fmt(x, 2);
+    $('#env-sum').innerHTML =
+      '<b>' + T('الزاوية الأفضل: {0}°', num(fmt(b.theta))) + '</b> ' + T('(درجتها {0})', num(sc2(b.total))) + '<br>' +
+      T('محور الصفوف يتجه {0}° عن الشمال، والواجهات الرئيسية تواجه {1} و{2}.', num(fmt(d.rowBearing)), dir8(d.facadeA), dir8(d.facadeB)) + '<br>' +
+      T('الزاوية الحالية: {0}° (درجتها {1}).', num(fmt(cur)), num(sc2(now.total))) +
+      (sc.hasWind ? '' : '<br>' + T('بلا بيانات رياح: الدرجة شمسية فقط.'));
+    $('#env-chart').innerHTML = envChart(sc, cur);
+    $('#env-leg').innerHTML = '<li style="color:var(--accent)"><i></i><span style="color:var(--ink)">' + T('الدرجة الكلية') + '</span></li><li style="color:var(--warn)"><i style="border-top-style:dashed"></i><span style="color:var(--ink)">' + T('الشمس') + '</span></li>' + (sc.hasWind ? '<li style="color:var(--ok)"><i style="border-top-style:dashed"></i><span style="color:var(--ink)">' + T('الرياح') + '</span></li>' : '');
+    const top = $('#env-top'); top.textContent = '';
+    sc.top.forEach(r => {
+      const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'btn';
+      bt.innerHTML = num(fmt(r.theta) + '°') + '<small>' + sc2(r.total) + '</small>';
+      bt.setAttribute('aria-label', T('طبّق الزاوية {0}°', fmt(r.theta)));
+      bt.addEventListener('click', () => applyEnvAngle(r.theta)); top.append(bt);
+    });
+    $('#env-apply').textContent = T('طبّق الزاوية الأفضل ({0}°)', fmt(b.theta));
+    renderEnvDelta(); draw();
+  }
+  function renderEnvDelta() {
+    const a = st.env.applied, n = $('#env-delta');
+    if (!a) { n.textContent = ''; return; }
+    n.textContent = T('بعد تطبيق {0}°: السكان {1} ← {2} ({3}%).', fmt(a.ang1), fmt(a.pop0), fmt(a.pop1), (a.d > 0 ? '+' : '') + fmt(a.d, 1));
+  }
+  function applyEnvAngle(th) {
+    if (!st.res) return;
+    const pop0 = st.res.stats.population;
+    $('#angle-auto').checked = false; $('#f-angle').value = th; renderStatic();
+    replan();
+    const pop1 = st.res ? st.res.stats.population : 0;
+    st.env.applied = { ang1: th, pop0, pop1, d: pop0 ? (pop1 - pop0) / pop0 * 100 : 0 };
+    renderEnvDelta();
+  }
+  function envRefresh() {
+    syncEnvLoc();
+    if (!$('#env-out').hidden || st.env.scan) { if (st.res) runEnv(); else $('#env-out').hidden = true; }
+  }
+  $('#env-run').addEventListener('click', () => { if (val('wsrc') === 'net' && !st.env.rose) { fetchWind(); return; } runEnv(); });
+  $('#env-fetch').addEventListener('click', fetchWind);
+  $('#env-apply').addEventListener('click', () => { if (st.env.scan) applyEnvAngle(st.env.scan.best.theta); });
+  $$('input[name="wsrc"]').forEach(i => i.addEventListener('change', () => { renderRose(); if (!$('#env-out').hidden) runEnv(); }));
+  $$('input[name="wmode"]').forEach(i => i.addEventListener('change', () => { if (!$('#env-out').hidden) runEnv(); }));
+  $('#env-wdir').addEventListener('change', () => { renderRose(); if (!$('#env-out').hidden) runEnv(); });
+  $('#env-season').addEventListener('change', () => { buildRoseFromRaw(); renderRose(); if (!$('#env-out').hidden) runEnv(); });
+  $('#env-w').addEventListener('input', e => { $('#env-w-v').textContent = e.target.value + '%'; if (!$('#env-out').hidden) runEnv(); });
+  for (const id of ['#env-lat', '#env-lon']) $(id).addEventListener('input', () => { st.env.manualLoc = true; syncEnvLoc(); if (!$('#env-out').hidden) runEnv(); });
+
+  /* ---------- مشاركة الصورة (الجوال) ---------- */
+  if (navigator.share && navigator.canShare) $('#btn-share').hidden = false;
+  $('#btn-share').addEventListener('click', async () => {
+    if (!st.res) return;
+    flash(T('جارٍ تجهيز الصورة…'));
+    const blob = await makePng(); if (!blob) { flash(T('تعذّر إنشاء الصورة.')); return; }
+    const file = new File([blob], 'land-subdivision.png', { type: 'image/png' });
+    try { if (navigator.canShare({ files: [file] })) await navigator.share({ files: [file], title: T('تقسيم الأراضي واختبار أثر الكود العمراني') }); else flash(T('المشاركة غير مدعومة هنا. استخدم زر الصورة PNG.')); }
+    catch (e) { if (e && e.name !== 'AbortError') flash(T('تعذّرت المشاركة.')); else flash(T('تم الإلغاء.')); }
+  });
 
   /* ---------- التشغيل ---------- */
   I18N.scan();
@@ -915,10 +1153,13 @@
   {   // اللغة: رابط ?lang=en ثم آخر اختيار محفوظ، وإلا العربية
     let l = new URLSearchParams(location.search).get('lang');
     if (l !== 'en' && l !== 'ar') { try { l = localStorage.getItem('lang'); } catch (e) { l = null; } }
+    if (l !== 'en' && l !== 'ar') l = /^ar/i.test(navigator.language || 'ar') ? 'ar' : 'en';   // أول زيارة: لغة المتصفح
+    try { const u = localStorage.getItem('unit'); if (u === 'ha' || u === 'fed') { st.unit = u; st.unitUser = true; } } catch (e) { /* التخزين غير متاح */ }
     if (l === 'en') applyLang('en');
   }
+  updateUnitUI(); renderRose(); setSheet('half');
   renderStatic(); setDrawButtons(); replan(); resize(); homeView(); renderGeoMsg();
-  if (window.innerWidth < 820) $('#legendbox').open = false;
+  if (window.innerWidth < 820 || window.innerHeight < 520) $('#legendbox').open = false;
 
   // البداية بصورة فضائية حيّة والرسم مفتوح (حيث يسمح المتصفح بتحميل الصور من الإنترنت)
   function bootOnline() {
@@ -932,7 +1173,7 @@
   $('#sb-sample').addEventListener('click', () => { cancelDraw(); homeView(); });
   setTimeout(() => stage.classList.remove('boot'), 1500);
   BM.probe().then(ok => {
-    $('#geo-wrap').hidden = !ok; $('#place-wrap').hidden = !ok;
+    $('#geo-wrap').hidden = !ok; $('#place-wrap').hidden = !ok; $('input[name="wsrc"]').closest('.seg').hidden = !ok;
     if (ok) { setBgNote('يمكنك رفع صورة فضائية خاصة، أو تفعيل الصور الحيّة وتحديد مكان الأرض.'); bootOnline(); }
     stage.classList.remove('boot'); renderBg();
   });

@@ -461,7 +461,7 @@
     const seen = new Set();
     for (const c of res.cells) if (!seen.has(c.fab)) { seen.add(c.fab); recat(c.fab, o); }
     const u = netUse(res.cells, o), s = res.stats;
-    Object.assign(s, u, { gfa: u.gfa, population: u.population, density: u.population / (s.siteArea / FEDDAN) });
+    Object.assign(s, u, { gfa: u.gfa, population: u.population, density: u.population / (s.siteArea / FEDDAN), far: u.gfa / s.siteArea });
     return true;
   }
 
@@ -564,7 +564,7 @@
       nPlots: acc.nPlots, plotsArea: acc.plotsArea, avgPlot: acc.nPlots ? acc.plotsArea / acc.nPlots : 0,
       minPlot: acc.nPlots ? minPlot : 0, maxPlot,
       coverage: acc.plotsArea ? acc.fpArea / acc.plotsArea : 0,
-      density: use.population / (siteArea / FEDDAN),
+      density: use.population / (siteArea / FEDDAN), far: use.gfa / siteArea,
       ringArea: ringArea_, areaA: aA, areaB: aB, areaC: aC, pedArea: acc.pedArea, greenArea,
       lenA: lenKm('a'), lenB: lenKm('b'), lenC: lenKm('c'),
       pctRoads: (ringArea_ + aA + aB + aC) / siteArea, pctWalk: acc.pedArea / siteArea,
@@ -602,6 +602,51 @@
     return { mode: 'net', ring: res.ring, layers: L, plots, opts: res.opts, stats: res.stats };
   }
 
+  /* ---------- مدخلات الدراسة البيئية ----------
+     مساحة الجدران الخارجية للمباني موزعة على اتجاه العمود الخارج منها (بالإطار المحلي للشبكة، صناديق 10°)،
+     مع استبعاد الجدران الملاصقة لمبنى آخر (بلا ارتداد جانبي). وعروض وارتفاعات وأطوال الشوارع لكل رتبة.
+     الشبكة المحلية: محور x = اتجاه الصفوف، وتُدوَّر إلى العالم بزاوية θ عكس عقارب الساعة من الشرق. */
+  const FLOOR_H = 3.2;
+  const pip = (r, x, y) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const a = r[i], b = r[j]; if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
+  function envProfile(res) {
+    if (!res || res.mode !== 'net') return null;
+    const o = res.opts, s = res.stats, bins = new Array(36).fill(0), mult = new Map();
+    for (const c of res.cells) mult.set(c.fab, (mult.get(c.fab) || 0) + 1);
+    let wallTotal = 0;
+    for (const [fab, m] of mult) {
+      const fps = fab.plots.filter(p => p.fp && p.fp.length >= 3);
+      const bbs = fps.map(p => { let x0 = 1e18, y0 = 1e18, x1 = -1e18, y1 = -1e18; for (const q of p.fp) { if (q[0] < x0) x0 = q[0]; if (q[0] > x1) x1 = q[0]; if (q[1] < y0) y0 = q[1]; if (q[1] > y1) y1 = q[1]; } return [x0, y0, x1, y1]; });
+      fps.forEach((p, k) => {
+        const h = o['f' + p.cat.toUpperCase()] * FLOOR_H, r = p.fp;
+        let A = 0; for (let i = 0, n = r.length; i < n; i++) { const a = r[i], b = r[(i + 1) % n]; A += a[0] * b[1] - b[0] * a[1]; }
+        const sg = A >= 0 ? 1 : -1;
+        for (let i = 0, n = r.length; i < n; i++) {
+          const a = r[i], b = r[(i + 1) % n], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy);
+          if (L < 0.5) continue;
+          const nx = sg * dy / L, ny = -sg * dx / L, tx = (a[0] + b[0]) / 2 + nx * 0.3, ty = (a[1] + b[1]) / 2 + ny * 0.3;
+          let shared = false;
+          for (let j = 0; j < fps.length && !shared; j++) {
+            if (j === k) continue;
+            const bb = bbs[j]; if (tx < bb[0] || tx > bb[2] || ty < bb[1] || ty > bb[3]) continue;
+            if (pip(fps[j].fp, tx, ty)) shared = true;
+          }
+          if (shared) continue;
+          const deg = (Math.atan2(ny, nx) * 180 / Math.PI + 360) % 360, bi = Math.floor(deg / 10) % 36;
+          bins[bi] += L * h * m; wallTotal += L * h * m;
+        }
+      });
+    }
+    const wd = k => Math.min(o['w' + k.toUpperCase()], o.cSp * 0.6);
+    const fl = { a: o.fA, b: o.fB, c: o.fC, i: o.fI };
+    const streets = [
+      { id: 'a', W: wd('a'), H: fl.a * FLOOR_H, len: s.lenA },
+      { id: 'b', W: wd('b'), H: fl.b * FLOOR_H, len: s.lenB },
+      { id: 'c', W: wd('c'), H: (fl.c + fl.i) / 2 * FLOOR_H, len: s.lenC },
+      { id: 'ped', W: o.pedW, H: fl.i * FLOOR_H, len: o.pedW > 0 ? s.pedArea / o.pedW / 1000 : 0 }
+    ].filter(x => x.len > 0 && x.W > 0);
+    return { walls: bins, wallTotal, streets, floorH: FLOOR_H };
+  }
+
   /* ---------- مضلع عشوائي (نجمي: لا يتقاطع مع نفسه) ---------- */
   function mulberry32(a) {
     return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
@@ -623,5 +668,5 @@
     return pts.map(p => [p[0] - Math.round(ax), p[1] - Math.round(ay)]);
   }
 
-  return { plan, restat, flatten, defaultsFor, randomSite, CATS, selfIntersects, ringArea, ringLength, cleanRing, FEDDAN, PERSONS_PER_UNIT };
+  return { plan, restat, flatten, envProfile, defaultsFor, randomSite, CATS, selfIntersects, ringArea, ringLength, cleanRing, FEDDAN, PERSONS_PER_UNIT };
 });
