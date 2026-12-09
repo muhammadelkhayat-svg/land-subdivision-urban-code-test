@@ -128,12 +128,12 @@
       const block = m[0];
       const nm = /<(?:\w+:)?name\b[^>]*>([\s\S]*?)<\/(?:\w+:)?name>/i.exec(block);
       const name = nm ? unCdata(nm[1]) : '';
-      const rings = [];
+      const rings = [], hl = [];   // hl: عدد الفتحات (حدود داخلية) لكل حلقة
       const polyRe = /<(?:\w+:)?Polygon\b[\s\S]*?<\/(?:\w+:)?Polygon>/gi;
       let pm;
       while ((pm = polyRe.exec(block))) {
         const ob = /<(?:\w+:)?outerBoundaryIs\b[\s\S]*?<(?:\w+:)?coordinates\b[^>]*>([\s\S]*?)<\/(?:\w+:)?coordinates>/i.exec(pm[0]);
-        if (ob) rings.push(closeAndClean(parseCoords(ob[1])));
+        if (ob) { rings.push(closeAndClean(parseCoords(ob[1]))); hl.push((pm[0].match(/<(?:\w+:)?innerBoundaryIs\b/gi) || []).length); }
       }
       const lineRe = /<(?:\w+:)?(?:LineString|LinearRing)\b[\s\S]*?<(?:\w+:)?coordinates\b[^>]*>([\s\S]*?)<\/(?:\w+:)?coordinates>/gi;
       let lm;
@@ -144,12 +144,12 @@
           const a = pts[0], b = pts[pts.length - 1];
           const lat0 = a[1], sc = scales(lat0);
           const gap = Math.hypot((a[0] - b[0]) * sc.mLon, (a[1] - b[1]) * sc.mLat);
-          if (gap < 5) rings.push(closeAndClean(pts));
+          if (gap < 5) { rings.push(closeAndClean(pts)); hl.push(0); }
         }
       }
-      for (const r of rings) {
-        if (r.length >= 3) feats.push({ name: name || ('أرض ' + (++idx)), ring: r, area: ringAreaDeg(r) });
-      }
+      rings.forEach((r, i) => {
+        if (r.length >= 3) feats.push({ name: name || ('أرض ' + (++idx)), ring: r, area: ringAreaDeg(r), holes: hl[i] });
+      });
     }
     feats.sort((a, b) => b.area - a.area);
     return feats;
@@ -161,19 +161,19 @@
   const orient = (r, ccw) => ((ringSigned(r) > 0) === ccw ? r : r.slice().reverse());
 
   const LAYERS = [
-    { key: 'site', dxf: 'SITE', color: 1, ar: 'حدود الأرض', en: 'Site boundary', kml: 'ff1b43d8', fill: '00000000', line: 3 },
+    { key: 'site', dxf: 'SITE', color: 1, ar: 'حدود الأرض', en: 'Site boundary', kml: 'ff223bc2', fill: '00000000', line: 3 },
     { key: 'ring', dxf: 'RING_ROAD', color: 8, ar: 'الطريق المحيط', en: 'Perimeter road', kml: 'ff4a4a4a', fill: 'cc6b6b6b', line: 1 },
     { key: 'a', dxf: 'ROAD_A', color: 250, ar: 'الطريق A (رئيسي)', en: 'Road A (arterial)', kml: 'ff2a2a2a', fill: 'cc3e3e3e', line: 1 },
     { key: 'b', dxf: 'ROAD_B', color: 8, ar: 'الطريق B (ترام)', en: 'Road B (tram)', kml: 'ff444444', fill: 'cc58606a', line: 1 },
     { key: 'c', dxf: 'ROAD_C', color: 9, ar: 'الشارع C (سيارات)', en: 'Street C (vehicular)', kml: 'ff666666', fill: 'cc7c8993', line: 1 },
-    { key: 'tram', dxf: 'TRAM', color: 4, ar: 'حرم الترام', en: 'Tram right-of-way', kml: 'ff838f2f', fill: 'cc838f2f', line: 1 },
-    { key: 'ped', dxf: 'PEDESTRIAN', color: 41, ar: 'شوارع المشاة (فراغات داخلية)', en: 'Pedestrian streets (internal spaces)', kml: 'ff8aa8b8', fill: 'ccb8d9e3', line: 1 },
+    { key: 'tram', dxf: 'TRAM', color: 4, ar: 'حرم الترام', en: 'Tram right-of-way', kml: 'ff7e8a1a', fill: 'cc7e8a1a', line: 1 },
+    { key: 'ped', dxf: 'PEDESTRIAN', color: 41, ar: 'شوارع المشاة (فراغات داخلية)', en: 'Pedestrian streets (internal spaces)', kml: 'ffa3b6c2', fill: 'cccfdde5', line: 1 },
     { key: 'plots', dxf: 'PLOTS', color: 2, ar: 'قطع الأراضي', en: 'Plots', kml: 'ff3a3a3a', fill: '44ffffff', line: 1 },
-    { key: 'buildings', dxf: 'BUILDINGS', color: 2, ar: 'مسقط المباني السكنية', en: 'Residential building footprints', kml: 'ff2f9fc0', fill: 'cc4cc9f2', line: 1 },
-    { key: 'bld_mix', dxf: 'BUILDINGS_MIXED', color: 30, ar: 'مباني مختلطة الاستعمال (تجاري + سكني)', en: 'Mixed-use buildings (commercial + residential)', kml: 'ff2f5fc8', fill: 'cc3a7bec', line: 1 },
-    { key: 'bld_srv', dxf: 'BUILDINGS_SERVICES', color: 200, ar: 'مباني الخدمات', en: 'Service buildings', kml: 'ff8a4f6a', fill: 'ccc06f8a', line: 1 },
-    { key: 'court', dxf: 'COURTYARDS', color: 92, ar: 'أفنية مشتركة (حدائق السكان)', en: 'Shared courtyards (residents’ gardens)', kml: 'ff3f8f3f', fill: 'cc7fd07a', line: 1 },
-    { key: 'green', dxf: 'GREEN', color: 3, ar: 'ساحات ومساحات خضراء', en: 'Plazas and green space', kml: 'ff2f7a2f', fill: 'cc6ec26e', line: 1 }
+    { key: 'buildings', dxf: 'BUILDINGS', color: 2, ar: 'مسقط المباني السكنية', en: 'Residential building footprints', kml: 'ff3e9ab5', fill: 'cc8ed5eb', line: 1 },
+    { key: 'bld_mix', dxf: 'BUILDINGS_MIXED', color: 30, ar: 'مباني مختلطة الاستعمال (تجاري + سكني)', en: 'Mixed-use buildings (commercial + residential)', kml: 'ff3a65b2', fill: 'cc5f92e0', line: 1 },
+    { key: 'bld_srv', dxf: 'BUILDINGS_SERVICES', color: 200, ar: 'مباني الخدمات', en: 'Service buildings', kml: 'ff90525f', fill: 'ccb57b8a', line: 1 },
+    { key: 'court', dxf: 'COURTYARDS', color: 92, ar: 'أفنية مشتركة (حدائق السكان)', en: 'Shared courtyards (residents’ gardens)', kml: 'ff637f3f', fill: 'ccaac786', line: 1 },
+    { key: 'green', dxf: 'GREEN', color: 3, ar: 'ساحات ومساحات خضراء', en: 'Plazas and green space', kml: 'ff4a7f4f', fill: 'cca0cba8', line: 1 }
   ];
   const lname = (l, lang) => (lang === 'en' ? l.en : l.ar);
 

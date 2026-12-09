@@ -55,3 +55,35 @@ test('التصدير المسطّح يحمل طبقة الأفنية', () => {
   const fl = E.flatten(E.plan(SITE));
   assert.ok(fl.layers.court.length > 100 && fl.plots.length > 1000);
 });
+
+test('حجم الأسرة قابل للتعديل: الافتراضي 4.2 والسكان = الشقق × الحجم، وإعادة الحساب تطابق التخطيط الكامل', () => {
+  const base = E.plan(SITE), s0 = base.stats;
+  assert.strictEqual(base.opts.hh, 4.2);
+  assert.strictEqual(s0.population, Math.round(s0.apartments * 4.2));
+  const full = E.plan(SITE, { hh: 3.6 }).stats;
+  assert.strictEqual(full.apartments, s0.apartments);          // الشقق لا تتأثر بحجم الأسرة
+  assert.strictEqual(full.population, Math.round(full.apartments * 3.6));
+  E.restat(base, { hh: 3.6 });
+  assert.strictEqual(base.stats.population, full.population);
+  assert.ok(Math.abs(base.stats.density - full.density) < 1e-9);
+  assert.strictEqual(E.plan(SITE, { hh: 99 }).opts.hh, 10);    // حدود معقولة
+});
+
+test('المواقف اختيارية: مطفأة افتراضيًا، ومعتمدة على سيارات كل شقة', () => {
+  const r = E.plan(SITE), s = r.stats;
+  assert.strictEqual(s.parkSpaces, 0);
+  assert.strictEqual(s.parkArea, 0);
+  E.restat(r, { parkOn: 1, cars: 1, parkM2: 25 });
+  assert.strictEqual(r.stats.parkSpaces, r.stats.apartments);
+  assert.strictEqual(r.stats.parkArea, r.stats.apartments * 25);
+  assert.ok(r.stats.parkLevels >= 1);
+  assert.ok(Math.abs(r.stats.parkPct - r.stats.parkArea / r.stats.siteArea) < 1e-12);
+  E.restat(r, { cars: 1.5 });
+  assert.strictEqual(r.stats.parkSpaces, Math.ceil(r.stats.apartments * 1.5));
+  E.restat(r, { parkOn: 0 });
+  assert.strictEqual(r.stats.parkSpaces, 0);
+  const direct = E.plan(SITE, { parkOn: 1, cars: 0.5 }).stats;   // نفس النتيجة من التخطيط المباشر
+  assert.strictEqual(direct.parkSpaces, Math.ceil(direct.apartments * 0.5));
+  assert.strictEqual(direct.apartments, s.apartments);          // المواقف لا تغيّر الشقق ولا السكان
+  assert.strictEqual(direct.population, s.population);
+});

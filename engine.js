@@ -15,7 +15,9 @@
   // fA..fI: أدوار المباني حسب الواجهة (A/B/C/داخل المديول)، fS: أدوار الخدمات، comFloors: الأدوار التجارية في المبنى المختلط
   const NET_DEFAULTS = {
     aSp: 4000, bSp: 1000, cSp: 500, wA: 60, wB: 36, wC: 24, pedW: 10, plaza: 40, shiftX: 0, shiftY: 0,
-    fA: 12, fB: 8, fC: 6, fI: 4, fS: 3, comFloors: 1, srvOn: 1, srvSz: 100, srvSp: 400, aptArea: 140
+    fA: 12, fB: 8, fC: 6, fI: 4, fS: 3, comFloors: 1, srvOn: 1, srvSz: 100, srvSp: 400, aptArea: 140,
+    hh: PERSONS_PER_UNIT,                      // متوسط حجم الأسرة (فرد/شقة)
+    parkOn: 0, cars: 1, parkM2: 25             // مواقف السيارات (اختيارية): سيارات لكل شقة، ومساحة الموقف الإجمالية بممراته
   };
   const CATS = ['a', 'b', 'c', 'i', 's'];
   // الاشتراطات الافتراضية: مبانٍ متلاصقة جانبيًا (بلا ارتداد جانبي)، وارتداد خلفي 9 م يصنع فناءً مشتركًا عرضه 18 م بين ظهري صفين
@@ -314,10 +316,12 @@
     const dflt = defaultsFor();
     const num = k => { o[k] = Number(o[k]); if (!isFinite(o[k])) o[k] = dflt[k]; };
     ['plotW', 'plotD', 'front', 'rear', 'ringW', 'aSp', 'bSp', 'cSp', 'wA', 'wB', 'wC', 'pedW', 'plaza', 'shiftX', 'shiftY',
-      'fA', 'fB', 'fC', 'fI', 'fS', 'comFloors', 'srvSz', 'srvSp', 'aptArea'].forEach(num);
+      'fA', 'fB', 'fC', 'fI', 'fS', 'comFloors', 'srvSz', 'srvSp', 'aptArea', 'hh', 'cars', 'parkM2'].forEach(num);
     o.srvOn = (o.srvOn === undefined || o.srvOn === null || o.srvOn === '') ? dflt.srvOn : (Number(o.srvOn) ? 1 : 0);
+    o.parkOn = Number(o.parkOn) ? 1 : 0;
     for (const k of ['fA', 'fB', 'fC', 'fI', 'fS']) o[k] = Math.max(1, Math.round(o[k]));
     o.comFloors = Math.max(0, Math.round(o.comFloors)); o.srvSz = Math.max(30, o.srvSz); o.srvSp = Math.max(150, o.srvSp); o.aptArea = Math.max(40, o.aptArea);
+    o.hh = Math.min(10, Math.max(1, o.hh)); o.cars = Math.min(4, Math.max(0, o.cars)); o.parkM2 = Math.min(60, Math.max(12, o.parkM2));
     o.plotW = Math.max(6, o.plotW); o.plotD = Math.max(8, o.plotD);
     o.front = Math.max(0, o.front); o.rear = Math.min(16, Math.max(0, o.rear)); o.side = 0;   // لا ارتداد جانبي: الارتداد الخلفي يصنع الفناء المشترك
     o.ringW = Math.max(4, o.ringW);
@@ -441,27 +445,36 @@
     }
     return {
       byCat, apartments, units: apartments, gfaRes, gfaCom, gfaSrv, gfa: gfaRes + gfaCom + gfaSrv, nMixed, nRes, nSrv,
-      avgApt: apartments ? gfaRes / apartments : 0, population: Math.round(apartments * PERSONS_PER_UNIT)
+      avgApt: apartments ? gfaRes / apartments : 0, population: Math.round(apartments * o.hh), resFp
     };
+  }
+  // مواقف السيارات (اختيارية): للشقق فقط. المساحة الإجمالية للموقف تشمل الممرات والمنحدرات.
+  // الأقبية: عدد الطوابق تحت بصمات المباني السكنية والمختلطة، وبديلها موقف مكشوف يأخذ نسبةً من مساحة الأرض.
+  function parkStats(u, o, siteArea) {
+    if (!o.parkOn) return { parkSpaces: 0, parkArea: 0, parkLevels: 0, parkPct: 0 };
+    const spaces = Math.ceil(u.apartments * o.cars), area = spaces * o.parkM2;
+    return { parkSpaces: spaces, parkArea: area, parkLevels: u.resFp > 0 ? Math.ceil(area / u.resFp) : 0, parkPct: siteArea > 0 ? area / siteArea : 0 };
   }
   function normOpts(o, dflt) {
     const num = k => { o[k] = Number(o[k]); if (!isFinite(o[k])) o[k] = dflt[k]; };
-    ['fA', 'fB', 'fC', 'fI', 'fS', 'comFloors', 'srvSz', 'srvSp', 'aptArea'].forEach(num);
+    ['fA', 'fB', 'fC', 'fI', 'fS', 'comFloors', 'srvSz', 'srvSp', 'aptArea', 'hh', 'cars', 'parkM2'].forEach(num);
     o.srvOn = (o.srvOn === undefined || o.srvOn === null || o.srvOn === '') ? dflt.srvOn : (Number(o.srvOn) ? 1 : 0);
+    o.parkOn = Number(o.parkOn) ? 1 : 0;
     for (const k of ['fA', 'fB', 'fC', 'fI', 'fS']) o[k] = Math.max(1, Math.round(o[k]));
     o.comFloors = Math.max(0, Math.round(o.comFloors)); o.srvSz = Math.max(30, o.srvSz); o.srvSp = Math.max(150, o.srvSp); o.aptArea = Math.max(40, o.aptArea);
+    o.hh = Math.min(10, Math.max(1, o.hh)); o.cars = Math.min(4, Math.max(0, o.cars)); o.parkM2 = Math.min(60, Math.max(12, o.parkM2));
   }
   // تغيير الأدوار/مساحة الشقة لا يغيّر الهندسة: تُعاد الإحصاءات فقط
   function restat(res, userOpts) {
     if (!res || res.mode !== 'net') return false;
     const o = Object.assign({}, res.opts);
-    for (const k of ['fA', 'fB', 'fC', 'fI', 'fS', 'comFloors', 'aptArea']) if (userOpts[k] !== undefined) o[k] = userOpts[k];
+    for (const k of ['fA', 'fB', 'fC', 'fI', 'fS', 'comFloors', 'aptArea', 'hh', 'parkOn', 'cars', 'parkM2']) if (userOpts[k] !== undefined) o[k] = userOpts[k];
     normOpts(o, defaultsFor());
     res.opts = o;
     const seen = new Set();
     for (const c of res.cells) if (!seen.has(c.fab)) { seen.add(c.fab); recat(c.fab, o); }
     const u = netUse(res.cells, o), s = res.stats;
-    Object.assign(s, u, { gfa: u.gfa, population: u.population, density: u.population / (s.siteArea / FEDDAN), far: u.gfa / s.siteArea });
+    Object.assign(s, u, { gfa: u.gfa, population: u.population, density: u.population / (s.siteArea / FEDDAN), far: u.gfa / s.siteArea }, parkStats(u, o, s.siteArea));
     return true;
   }
 
@@ -570,7 +583,7 @@
       pctRoads: (ringArea_ + aA + aB + aC) / siteArea, pctWalk: acc.pedArea / siteArea,
       pctPlots: acc.plotsArea / siteArea, pctGreen: greenArea / siteArea, courtArea: acc.courtArea, nCourt: acc.nCourt, pctCourt: acc.courtArea / siteArea,
       aMult, bMult, cSp, top, nxl: xl.length, nyl: yl.length
-    }, use);
+    }, use, parkStats(use, o, siteArea));
     const firstFull = cells.find(c => c.fab.grid);
     const worldLines = lines.map(l => ({ cls: l.cls, a: rotRing([l.a], theta)[0], b: rotRing([l.b], theta)[0] }));
     return {

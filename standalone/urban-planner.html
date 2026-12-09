@@ -3,46 +3,53 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#EBEFED" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0C1319" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#EEF1F3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0D141A" media="(prefers-color-scheme: dark)">
 <meta name="mobile-web-app-capable" content="yes">
 <title>تقسيم الأراضي واختبار أثر الكود العمراني</title>
-<meta name="claude:search" content="أداة عربية/إنجليزية تعمل داخل الصفحة لتقسيم الأراضي واختبار أثر الكود العمراني: ترسم حدود أرض أو ترفع KMZ، فتُنتج شبكة عمرانية برتب طرق A وB وC وترام ومديولات 500 م وعمارات متلاصقة مختلطة الاستعمال بفناء مشترك مغلق وحديقة ومراكز خدمات، وتعدّل الأدوار والارتدادات وأبعاد القطع لترى أثرها فورًا على إجمالي الشقق والسكان المتوقعين والكثافة والمساحات المفتوحة. فيها صورة فضائية خلفية (حيّة خارج المنصة) تخفّ بعد تحديد الأرض، وتصدير DXF وKML وPNG. تطوير Muhammad Elkhayat. شكلها لوحة رسم هندسي بشريط جانبي.">
+<meta name="claude:search" content="أداة عربية/إنجليزية تعمل داخل الصفحة لتقسيم الأراضي واختبار أثر الكود العمراني: ترسم حدود أرض أو ترفع KMZ، فتُنتج شبكة عمرانية برتب طرق A وB وC وترام ومديولات 500 م وعمارات متلاصقة مختلطة الاستعمال بفناء مشترك مغلق وحديقة ومراكز خدمات، وتعدّل الأدوار والارتدادات وأبعاد القطع لترى أثرها فورًا على إجمالي الشقق والسكان المتوقعين والكثافة والمساحات المفتوحة. فيها صورة فضائية خلفية (حيّة خارج المنصة) تخفّ بعد تحديد الأرض، وتصدير DXF وKML وPNG. وفيها ثوابت قابلة للتعديل (حجم الأسرة، مساحة الشقة، مواقف السيارات). تطوير محمد محسن الخياط (Muhammad Mohsen Elkhayat). شكلها لوحة رسم هندسي بشريط جانبي.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Reem+Kufi:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* خطة التصميم: لوحة رسم هندسي. شريط إعدادات على اليمين ومساحة الرسم تملأ الباقي. الأحمر لون خط حدود الموقع كما في المخططات التنفيذية. */
-:root{--paper:#EBEFED;--panel:#F7F9F8;--ink:#15232D;--muted:#566873;--line:#C9D3D8;--accent:#C63D17;--accent-ink:#FFFFFF;--field:#FFFFFF;--ok:#1F7A4D;--warn:#A85A00;
---font-body:'IBM Plex Sans Arabic','Segoe UI',Tahoma,'Noto Sans Arabic',sans-serif;--font-display:'Reem Kufi','IBM Plex Sans Arabic','Segoe UI',Tahoma,sans-serif;color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#0C1319;--panel:#131C24;--ink:#E7EDF0;--muted:#97A7B1;--line:#2A3A46;--accent:#FF7B4F;--accent-ink:#1A0903;--field:#0E161C;--ok:#59C28C;--warn:#F0A64A;color-scheme:dark}}
-:root[data-theme="dark"]{--paper:#0C1319;--panel:#131C24;--ink:#E7EDF0;--muted:#97A7B1;--line:#2A3A46;--accent:#FF7B4F;--accent-ink:#1A0903;--field:#0E161C;--ok:#59C28C;--warn:#F0A64A;color-scheme:dark}
-html,body{height:100%;margin:0}body{background:var(--paper);color:var(--ink);font:400 15px/1.55 var(--font-body)}
+/* لوحة رسم هندسي هادئة: خلفية محايدة، لون تمييز واحد (أزرق فولاذي)، والأحمر محجوز لحدود الأرض كما في المخططات التنفيذية. */
+:root{--paper:#EEF1F3;--panel:#FFFFFF;--ink:#18242D;--muted:#566672;--line:#D8DFE4;--accent:#1F5F8B;--accent-ink:#FFFFFF;--field:#F5F7F8;--ok:#1F7A4D;--warn:#8F5200;
+--font-body:'IBM Plex Sans Arabic','Segoe UI',Tahoma,'Noto Sans Arabic',sans-serif;--font-display:var(--font-body);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#0D141A;--panel:#141D25;--ink:#E8EEF1;--muted:#97A8B2;--line:#2A3946;--accent:#6DB3E3;--accent-ink:#08202F;--field:#0F171D;--ok:#59C28C;--warn:#F0A64A;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#0D141A;--panel:#141D25;--ink:#E8EEF1;--muted:#97A8B2;--line:#2A3946;--accent:#6DB3E3;--accent-ink:#08202F;--field:#0F171D;--ok:#59C28C;--warn:#F0A64A;color-scheme:dark}
+html,body{height:100%;margin:0}body{background:var(--paper);color:var(--ink);font:400 15px/1.6 var(--font-body)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <style>
-/* ألوان المخطط: سكني أصفر، مختلط برتقالي، خدمات بنفسجي، خضراء، طرق رمادية. تُقرأ من الكانفس. */
-:root{--c-bg:#F3F6F4;--c-grid:#DCE3E0;--c-ring:#58656F;--c-street:#7C8993;--c-path:#E3D9B8;--c-park:#A9BDD0;--c-plot:#FCFCF8;--c-plotline:#8A98A2;--c-res:#F4CF5A;--c-mix:#EE7F3E;--c-srv:#8B6CC4;--c-bline:#6A5412;--c-green:#9BC98B;--c-court:#6FC8A0;--c-tree:#2E8B57;--c-site:#C63D17;--c-text:#15232D;--c-mid:#EDEFF0;--c-a:#37424C;--c-b:#546270;--c-c:#7C8993;--c-tram:#1B9A8A}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--c-bg:#0B1218;--c-grid:#16212A;--c-ring:#33414C;--c-street:#2A3640;--c-path:#5C5640;--c-park:#3F5870;--c-plot:#111A21;--c-plotline:#4D5D69;--c-res:#D1A62F;--c-mix:#D9732E;--c-srv:#9C83D6;--c-bline:#E9C874;--c-green:#3E6C47;--c-court:#2F7A5B;--c-tree:#5FBF8A;--c-site:#FF7B4F;--c-text:#E7EDF0;--c-mid:#7D8A93;--c-a:#5A6B78;--c-b:#475764;--c-c:#37454F;--c-tram:#2DB6A3}}
-:root[data-theme="dark"]{--c-bg:#0B1218;--c-grid:#16212A;--c-ring:#33414C;--c-street:#2A3640;--c-path:#5C5640;--c-park:#3F5870;--c-plot:#111A21;--c-plotline:#4D5D69;--c-res:#D1A62F;--c-mix:#D9732E;--c-srv:#9C83D6;--c-bline:#E9C874;--c-green:#3E6C47;--c-court:#2F7A5B;--c-tree:#5FBF8A;--c-site:#FF7B4F;--c-text:#E7EDF0;--c-mid:#7D8A93;--c-a:#5A6B78;--c-b:#475764;--c-c:#37454F;--c-tram:#2DB6A3}
+/* ألوان المخطط: درجات هادئة متجانسة. رمادي للطرق، تيل للترام، رملي للسكني، طيني للمختلط، بنفسجي رمادي للخدمات، وأخضر مخضرّ للمساحات المفتوحة. الأحمر لحدود الأرض فقط. تُقرأ من الكانفس. */
+:root{--c-bg:#F4F6F7;--c-grid:#E2E7EA;--c-ring:#5E6B75;--c-street:#8996A0;--c-path:#E5DFCF;--c-park:#BFCEDB;--c-plot:#FBFBF9;--c-plotline:#9AA7B0;--c-res:#EBD58E;--c-mix:#E0925F;--c-srv:#8A7BB5;--c-bline:#5E5326;--c-green:#A9CCA1;--c-court:#86C7AA;--c-tree:#2F7D56;--c-site:#C23B22;--c-text:#18242D;--c-mid:#EDEFF0;--c-a:#44525E;--c-b:#62727F;--c-c:#8E9BA5;--c-tram:#1A8A7E}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--c-bg:#0D141A;--c-grid:#17212A;--c-ring:#3A4852;--c-street:#2C3841;--c-path:#4E4A3C;--c-park:#3B5266;--c-plot:#121B22;--c-plotline:#50606B;--c-res:#BFA85F;--c-mix:#C77B4D;--c-srv:#9588C9;--c-bline:#E6CF8B;--c-green:#4A7A55;--c-court:#3B8A6E;--c-tree:#62BF90;--c-site:#FF7B5C;--c-text:#E8EEF1;--c-mid:#7F8C95;--c-a:#66798A;--c-b:#4E6070;--c-c:#3A4954;--c-tram:#34B8A6}}
+:root[data-theme="dark"]{--c-bg:#0D141A;--c-grid:#17212A;--c-ring:#3A4852;--c-street:#2C3841;--c-path:#4E4A3C;--c-park:#3B5266;--c-plot:#121B22;--c-plotline:#50606B;--c-res:#BFA85F;--c-mix:#C77B4D;--c-srv:#9588C9;--c-bline:#E6CF8B;--c-green:#4A7A55;--c-court:#3B8A6E;--c-tree:#62BF90;--c-site:#FF7B5C;--c-text:#E8EEF1;--c-mid:#7F8C95;--c-a:#66798A;--c-b:#4E6070;--c-c:#3A4954;--c-tram:#34B8A6}
 
 *{box-sizing:border-box}
 button,input,select{font:inherit;color:inherit}
 #app{display:grid;grid-template-columns:minmax(310px,388px) minmax(0,1fr);height:100%}
 
 /* ---------- الشريط الجانبي ---------- */
-#side{background:var(--panel);border-inline-end:1px solid var(--line);overflow-y:auto;padding:18px 18px 28px;display:flex;flex-direction:column;gap:20px;min-height:0;scrollbar-width:thin}
+#side{background:var(--panel);border-inline-end:1px solid var(--line);overflow-y:auto;padding:20px 20px 32px;display:flex;flex-direction:column;gap:22px;min-height:0;scrollbar-width:thin}
 .brand{display:flex;gap:12px;align-items:center}
 .brand .mark{flex:none;color:var(--ink)}
-h1{font:700 1.3rem/1.2 var(--font-display);margin:0;letter-spacing:0}
-.brand p{margin:2px 0 0;color:var(--muted);font-size:.8rem}
+h1{font:700 1.24rem/1.3 var(--font-display);margin:0;letter-spacing:0}
+.brand p{margin:4px 0 0;color:var(--muted);font-size:.84rem;line-height:1.5}
+.byline{margin:-10px 0 0;font-size:.86rem;color:var(--muted);display:flex;flex-direction:column;gap:1px;line-height:1.5}
+.byline b{color:var(--ink);font-weight:600}
+.byline a{align-self:flex-start}
+.byline a{color:var(--accent);text-decoration:none;font-weight:500;word-break:break-all}
+.byline a:hover{text-decoration:underline}
 .brand-t{flex:1;min-width:0}
 .brand-t h1{text-wrap:balance}
+.brand-t h1{font-size:1.2rem}
 .hdr-btns{display:flex;gap:6px;align-self:flex-start;flex:none}
-.langbtn{flex:none;align-self:flex-start;min-width:38px;height:30px;padding:0 9px;border-radius:9px;border:1px solid var(--line);background:var(--field);color:var(--ink);font:700 .78rem/1 var(--font-body);cursor:pointer;transition:border-color .15s,background .15s}
+@media (min-width:821px){.hdr-btns{flex-direction:column}.langbtn{min-width:46px}}
+.langbtn{flex:none;align-self:flex-start;min-width:40px;height:32px;padding:0 10px;border-radius:9px;border:1px solid var(--line);background:var(--field);color:var(--ink);font:600 .82rem/1 var(--font-body);cursor:pointer;transition:border-color .15s,background .15s}
 .langbtn:hover{border-color:var(--muted)}
 .langbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.langbtn:lang(ar){font-family:var(--font-display);font-size:.95rem}
+.langbtn:lang(ar){font-size:.95rem}
 .unitbtn{font-family:var(--font-body)!important;font-size:.8rem!important}
 #unit-btn::after{content:" \21C4";opacity:.55;font-size:.9em}
 .btn.icon,#geo-me{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:8px 10px}
@@ -56,120 +63,141 @@ h1{font:700 1.3rem/1.2 var(--font-display);margin:0;letter-spacing:0}
 select{width:100%;font:inherit;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:9px;padding:8px 10px;min-height:38px}
 .rose{display:flex;justify-content:center}
 .rose svg{width:150px;height:150px;color:var(--ink)}
-.env-sum{font-size:.84rem;line-height:1.7;background:color-mix(in srgb,var(--accent) 7%,var(--field));border:1px solid color-mix(in srgb,var(--accent) 30%,var(--line));border-radius:10px;padding:9px 11px}
+.env-sum{font-size:.88rem;line-height:1.7;background:color-mix(in srgb,var(--accent) 7%,var(--panel));border:1px solid color-mix(in srgb,var(--accent) 24%,var(--line));border-radius:10px;padding:10px 12px}
 .env-sum b{font-weight:700}
 .env-sum .num{direction:ltr;unicode-bidi:isolate;display:inline-block}
 .env-chart svg{width:100%;height:auto;display:block;color:var(--muted)}
-.env-leg{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0;padding:0;list-style:none;font-size:.76rem;color:var(--muted)}
+.env-leg{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0;padding:0;list-style:none;font-size:.8rem;color:var(--muted)}
 .env-leg li{display:flex;align-items:center;gap:6px}
 .env-leg i{display:inline-block;width:16px;height:0;border-top:3px solid currentColor}
-#env-top .btn{flex:1;min-width:0;font-variant-numeric:tabular-nums;padding:7px 6px;font-size:.8rem}
-#env-top .btn small{display:block;color:var(--muted);font-size:.7rem}
+#env-top .btn{flex:1;min-width:0;font-variant-numeric:tabular-nums;padding:7px 6px;font-size:.84rem}
+#env-top .btn small{display:block;color:var(--muted);font-size:.74rem}
 
-.grp{display:flex;flex-direction:column;gap:10px}
-h2{font:600 .8rem/1 var(--font-body);color:var(--ink);margin:0;display:flex;align-items:center;gap:8px}
+.grp{display:flex;flex-direction:column;gap:12px}
+h2{font:600 1rem/1.2 var(--font-body);color:var(--ink);margin:0;display:flex;align-items:center;gap:10px}
 h2::after{content:"";flex:1;height:1px;background:var(--line)}
-h2 .n{font:700 .74rem/1 var(--font-display);font-style:normal;width:21px;height:21px;border-radius:50%;background:var(--ink);color:var(--panel);display:inline-flex;align-items:center;justify-content:center;flex:none}
-.lbl{font-size:.85rem;font-weight:500}.lbl.sp{margin-top:4px}
-.note{margin:0;font-size:.8rem;color:var(--muted);min-height:1.2em}
-.note.strong{color:var(--ink);background:color-mix(in srgb,var(--c-mix) 11%,var(--field));border:1px solid color-mix(in srgb,var(--c-mix) 35%,var(--line));border-radius:9px;padding:8px 10px;line-height:1.55}
+h2 .n{font:700 .8rem/1 var(--font-body);font-style:normal;width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:inline-flex;align-items:center;justify-content:center;flex:none}
+.lbl{font-size:.9rem;font-weight:600}.lbl.sp{margin-top:6px}
+.note{margin:0;font-size:.85rem;line-height:1.65;color:var(--muted);min-height:1.2em}
+.note.strong{color:var(--ink);background:color-mix(in srgb,var(--accent) 6%,var(--panel));border:1px solid color-mix(in srgb,var(--accent) 20%,var(--line));border-inline-start:3px solid var(--accent);border-radius:10px;padding:9px 12px}
 .row{display:flex;gap:8px;flex-wrap:wrap}
 .row[hidden],.pane[hidden],[hidden]{display:none!important}
 
 /* بطاقات نظام الشوارع */
 
-.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:3px;padding:3px;background:var(--field);border:1px solid var(--line);border-radius:11px;position:relative}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:3px;padding:3px;background:var(--field);border:1px solid var(--line);border-radius:12px;position:relative}
 .seg input{position:absolute;opacity:0;pointer-events:none}
-.seg label{display:block;text-align:center;padding:9px 6px;border-radius:8px;cursor:pointer;font-size:.9rem;font-weight:500;transition:background .15s,color .15s;user-select:none}
+.seg label{display:block;text-align:center;padding:9px 6px;border-radius:9px;cursor:pointer;font-size:.92rem;font-weight:500;transition:background .15s,color .15s;user-select:none}
 .seg label:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
-.seg input:checked+label{background:var(--ink);color:var(--panel)}
+.seg input:checked+label{background:var(--accent);color:var(--accent-ink);font-weight:600}
 .seg input:focus-visible+label{outline:2px solid var(--accent);outline-offset:2px}
 
-.btn{border:1px solid var(--line);background:var(--field);border-radius:9px;padding:8px 13px;cursor:pointer;font-weight:500;font-size:.88rem;transition:background .15s,border-color .15s}
-.btn:hover{border-color:var(--ink)}
-.btn[aria-pressed="true"]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:9px 14px;cursor:pointer;font-weight:500;font-size:.92rem;transition:background .15s,border-color .15s}
+.btn:hover{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 5%,var(--panel))}
+.btn[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .btn:focus-visible,.zoom button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible+span.file-t,.lnk:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-.btn.primary:hover{filter:brightness(1.06)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.btn.primary:hover{filter:brightness(1.08);background:var(--accent)}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 
-.fld{display:flex;align-items:center;gap:8px;background:var(--field);border:1px solid var(--line);border-radius:9px;padding:0 10px;min-height:42px}
-.fld:focus-within{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
-.fld span{flex:1;font-size:.83rem;color:var(--muted);line-height:1.2}
-.fld input,.fld select{width:4.6em;border:0;background:transparent;text-align:end;font-weight:600;font-variant-numeric:tabular-nums;padding:8px 0;outline:0;min-width:0}
-.fld em{font-style:normal;font-size:.75rem;color:var(--muted);flex:none;min-width:2.2em;white-space:nowrap}
-.fld.bad{border-color:var(--accent)}
-.fld.stack{flex-direction:column;align-items:stretch;padding:8px 10px;gap:4px}
+.fld{display:flex;align-items:center;gap:8px;background:var(--field);border:1px solid var(--line);border-radius:10px;padding:0 12px;min-height:46px;transition:border-color .15s,box-shadow .15s}
+.fld:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
+.fld span{flex:1;font-size:.9rem;color:var(--muted);line-height:1.3}
+.fld input,.fld select{width:4.8em;border:0;background:transparent;text-align:end;font-weight:600;font-size:1.02rem;font-variant-numeric:tabular-nums;padding:8px 0;outline:0;min-width:0}
+.fld em{font-style:normal;font-size:.82rem;color:var(--muted);flex:none;min-width:2.2em;white-space:nowrap}
+.fld.bad{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 8%,var(--field))}
+.fld.stack{flex-direction:column;align-items:stretch;padding:8px 12px;gap:3px}
 .fld.stack select,.fld.stack input{width:100%;text-align:start;font-weight:500}
-.fld.inline input{width:3.6em}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.grid2 .fld{padding:0 9px}
-.grid2 .fld input{width:3.2em}
-.grid2 .fld em{width:1.6em}
-.more{border:1px solid var(--line);border-radius:10px;padding:0 10px;background:color-mix(in srgb,var(--field) 55%,transparent)}
-.more summary{cursor:pointer;padding:10px 0;font-size:.86rem;font-weight:500}
+.fld.inline input{width:3.8em}
+.fld input[type=number]{-moz-appearance:textfield;appearance:textfield}
+.fld input[type=number]::-webkit-inner-spin-button,.fld input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+/* حقل مزدوج: الاسم في سطر والقيمة والوحدة تحته، فلا تلتف التسميات */
+.grid2 .fld,.fld.wide{display:grid;grid-template-columns:auto 1fr;grid-template-areas:"l l" "i u";align-items:baseline;gap:1px 6px;padding:8px 12px 5px;min-height:62px}
+.grid2 .fld>span,.fld.wide>span{grid-area:l;font-size:.84rem}
+.grid2 .fld>input,.fld.wide>input{grid-area:i;width:3.3em;text-align:start;font-size:1.1rem;padding:2px 0 4px}
+.grid2 .fld>em,.fld.wide>em{grid-area:u;min-width:0}
+.grid2 .fld.stack{display:flex;flex-direction:column;min-height:0;padding:8px 12px}
+.more{border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--field)}
+.more summary{cursor:pointer;padding:11px 0;font-size:.92rem;font-weight:500}
 .more[open] summary{border-bottom:1px solid var(--line);margin-bottom:10px}
 .more .grid2{margin-bottom:10px}
-.more .fld{margin-bottom:10px}
-.hier{display:grid;grid-template-columns:1fr 5.4em 4.6em;gap:6px 8px;align-items:center}
-.hier.h4{grid-template-columns:1fr 5.4em}
-.hier .hc{font-size:.72rem;color:var(--muted);text-align:center}
-.hier .hn{display:flex;align-items:center;gap:7px;font-size:.84rem}
-.hier .hn b{font:700 .95rem var(--font-display);width:1em}
-.fld.mini{padding:0 6px;min-height:36px}.fld.mini input{width:100%;text-align:center}
-.more .grid2 .fld{margin-bottom:0}
-.chk{display:flex;gap:8px;align-items:flex-start;font-size:.83rem;margin:0 0 4px;cursor:pointer}
-.chk input{margin-top:.25em;accent-color:var(--accent)}
-.rng{display:grid;grid-template-columns:6.6em 1fr 3.2em;align-items:center;gap:8px;font-size:.83rem;color:var(--muted)}
+.more .fld{margin-bottom:10px;background:var(--panel)}
+.hier{display:grid;grid-template-columns:1fr 5.6em 4.8em;gap:8px;align-items:center}
+.hier.h4{grid-template-columns:1fr 5.6em}
+.hier .hc{font-size:.8rem;color:var(--muted);text-align:center}
+.hier .hn{display:flex;align-items:center;gap:8px;font-size:.9rem}
+.hier .hn b{font:700 1rem var(--font-body);width:1em}
+.fld.mini{padding:0 6px;min-height:40px}.fld.mini input{width:100%;text-align:center}
+.more .grid2 .fld{margin-bottom:0;background:var(--panel)}
+.chk{display:flex;gap:9px;align-items:flex-start;font-size:.9rem;margin:0 0 2px;cursor:pointer}
+.chk input{margin-top:.3em;width:17px;height:17px;accent-color:var(--accent);flex:none}
+.rng{display:grid;grid-template-columns:6.8em 1fr 3.2em;align-items:center;gap:8px;font-size:.9rem;color:var(--muted)}
 .rng input{width:100%;accent-color:var(--accent)}
 .rng output{font-variant-numeric:tabular-nums;font-weight:600;color:var(--ink);text-align:end}
 .geo{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end}
 
-.file{display:flex;flex-direction:column;gap:2px;padding:14px;border:1.5px dashed var(--muted);border-radius:11px;cursor:pointer;background:var(--field)}
+.file{display:flex;flex-direction:column;gap:2px;padding:14px;border:1.5px dashed color-mix(in srgb,var(--muted) 60%,var(--line));border-radius:12px;cursor:pointer;background:var(--field)}
 .file.slim{padding:10px 12px}
 .file:hover{border-color:var(--accent)}
-.file-t{font-weight:600}
-.file-s{font-size:.78rem;color:var(--muted)}
+.file-t{font-weight:600;font-size:.95rem}
+.file-s{font-size:.84rem;color:var(--muted)}
 #file-kmz,#bg-file{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 #file-kmz:focus-visible+label,#bg-file:focus-visible+label,.file:focus-within{outline:2px solid var(--accent);outline-offset:2px}
 
 /* ---------- ملخص المشروع ---------- */
 .kpi{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.kt{background:var(--field);border:1px solid var(--line);border-radius:11px;padding:8px 11px;min-width:0}
-.kt b{display:block;font:700 1.18rem/1.2 var(--font-display);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.kt span{font-size:.74rem;color:var(--muted)}
-.kt.main{background:color-mix(in srgb,var(--accent) 8%,var(--field));border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
-.kt.main b{font-size:1.5rem;color:var(--ink)}
+.kt{background:var(--field);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0}
+.kt b{display:block;font:700 1.22rem/1.25 var(--font-display);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.kt span{font-size:.8rem;color:var(--muted);line-height:1.35;display:block}
+.kt.main{background:color-mix(in srgb,var(--accent) 7%,var(--panel));border-color:color-mix(in srgb,var(--accent) 28%,var(--line))}
+.kt.main b{font-size:1.6rem;color:var(--accent)}
 
 /* ---------- النتائج ---------- */
-.msg{padding:10px 12px;border-radius:9px;background:color-mix(in srgb,var(--accent) 14%,var(--field));border:1px solid var(--accent);font-size:.85rem}
+.msg{margin:0;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--warn) 10%,var(--panel));border:1px solid color-mix(in srgb,var(--warn) 45%,var(--line));font-size:.9rem;line-height:1.6}
 .big{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .tile{background:var(--field);border:1px solid var(--line);border-radius:10px;padding:9px 10px;min-width:0}
 .tile b{display:block;font:700 1.35rem/1.15 var(--font-display);font-variant-numeric:tabular-nums}
 .tile span{font-size:.74rem;color:var(--muted)}
-.dl{display:grid;grid-template-columns:1fr auto;gap:6px 12px;margin:0;font-size:.85rem}
-.dl dt{color:var(--muted)}
-.dl dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums;text-align:end}
-.tbl{width:100%;border-collapse:collapse;font-size:.78rem;font-variant-numeric:tabular-nums}
-.tbl th{font-weight:500;color:var(--muted);text-align:end;padding:3px 4px;border-bottom:1px solid var(--line)}
+.dl{display:grid;grid-template-columns:1fr auto;gap:0 14px;margin:0;font-size:.9rem}
+.dl dt{color:var(--muted);padding:7px 0;border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.dl dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums;text-align:end;padding:7px 0;border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.tbl{width:100%;border-collapse:collapse;font-size:.84rem;font-variant-numeric:tabular-nums}
+.tbl th{font-weight:500;color:var(--muted);text-align:end;padding:4px 5px;border-bottom:1px solid var(--line)}
 .tbl th:first-child,.tbl td:first-child{text-align:start}
-.tbl td{padding:4px;text-align:end;border-bottom:1px dashed color-mix(in srgb,var(--line) 70%,transparent)}
+.tbl td{padding:6px 5px;text-align:end;border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
 .tbl td:first-child{display:flex;align-items:center;gap:6px}
 .tbl tr.tot td{font-weight:700;border-bottom:0}
-.split{display:flex;height:12px;border-radius:6px;overflow:hidden;border:1px solid var(--line);background:var(--field)}
+.split{display:flex;height:14px;border-radius:7px;overflow:hidden;border:1px solid var(--line);background:var(--field)}
 .split i{display:block;height:100%}
-.splitleg{display:flex;flex-wrap:wrap;gap:4px 12px;margin:6px 0 0;padding:0;list-style:none;font-size:.78rem;color:var(--muted)}
+.splitleg{display:flex;flex-wrap:wrap;gap:5px 14px;margin:8px 0 0;padding:0;list-style:none;font-size:.84rem;color:var(--muted)}
 .splitleg li{display:flex;align-items:center;gap:5px;font-variant-numeric:tabular-nums}
 .sw{display:inline-block;width:11px;height:11px;border-radius:3px;border:1px solid color-mix(in srgb,var(--ink) 30%,transparent);flex:none}
 .pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:.75rem;font-weight:600}
 .pill.ok{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
 .pill.warn{background:color-mix(in srgb,var(--warn) 20%,transparent);color:var(--warn)}
-.foot .credit{margin:10px 0 0;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline;color:var(--ink)}
-.foot .credit b{font-weight:700;letter-spacing:.01em}
-.foot .credit a{color:inherit;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;word-break:break-all}
-.foot .credit a:hover{text-decoration-color:var(--accent);color:var(--accent)}
-.foot{font-size:.74rem;color:var(--muted);line-height:1.6;border-top:1px solid var(--line);padding-top:12px}
-
+.foot{display:flex;flex-direction:column;gap:14px;border-top:1px solid var(--line);padding-top:16px}
+.foot .disc{margin:0;font-size:.84rem;color:var(--muted);line-height:1.7}
+.credit{display:flex;flex-direction:column;gap:3px;padding:13px 15px;background:color-mix(in srgb,var(--accent) 6%,var(--panel));border:1px solid color-mix(in srgb,var(--accent) 22%,var(--line));border-inline-start:4px solid var(--accent);border-radius:12px}
+.credit .cr-l{font-size:.8rem;color:var(--muted)}
+.credit .cr-n{font-size:1.1rem;font-weight:700;color:var(--ink)}
+.credit .cr-r{font-size:.88rem;color:var(--muted)}
+.credit a{margin-top:4px;color:var(--accent);font-size:.95rem;font-weight:600;text-decoration:none;word-break:break-all;unicode-bidi:isolate;text-align:start}
+.credit a:hover{text-decoration:underline}
+/* الثوابت */
+.consts{border:1px solid var(--line);border-radius:14px;background:var(--field);padding:0 14px 14px}
+.consts>summary{list-style:none;cursor:pointer;display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:13px 0 11px}
+.consts>summary::-webkit-details-marker{display:none}
+.consts>summary b{font-size:1rem}
+.consts>summary span{font-size:.82rem;color:var(--muted)}
+.consts>summary::after{content:"";order:3;width:8px;height:8px;border-inline-end:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);margin-inline-start:2px;align-self:center;transition:transform .15s}
+.consts[open]>summary::after{transform:rotate(-135deg)}
+.consts[open]>summary{border-bottom:1px solid var(--line);margin-bottom:12px}
+.consts{display:block}
+.consts[open]{display:flex;flex-direction:column;gap:12px}
+.consts[open]>summary{margin-bottom:2px}
+.consts .fld{background:var(--panel)}
+.consts>summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:8px}
 /* ---------- لوحة الرسم ---------- */
 #stage{position:relative;min-width:0;min-height:0;background:var(--c-bg);overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
 .spane{position:relative;min-width:0;min-height:0;overflow:hidden;background:var(--c-bg)}
@@ -180,35 +208,35 @@ h2 .n{font:700 .74rem/1 var(--font-display);font-style:normal;width:21px;height:
 .startbar[hidden]{display:none}
 .startbar,.sb-t,.sb-m{pointer-events:none}
 .sb-s,.sb-b{pointer-events:auto}
-.sb-t b{display:block;font:700 1rem var(--font-display);color:var(--ink)}
-.sb-t span{font-size:.8rem;color:var(--muted)}
+.sb-t b{display:block;font:700 1.05rem var(--font-display);color:var(--ink)}
+.sb-t span{font-size:.86rem;color:var(--muted)}
 .sb-s{display:grid;grid-template-columns:1fr auto;gap:8px}
 .sb-s input{min-width:0;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--ink);font:inherit;font-size:.88rem}
-.sb-m{margin:0;font-size:.76rem;color:var(--muted)}
+.sb-m{margin:0;font-size:.82rem;color:var(--muted)}
 .sb-m:empty{display:none}
 .sb-b{display:flex;gap:8px}
 .sb-b .btn{flex:1;padding-block:6px;font-size:.82rem}
 .satchip:hover{background:var(--panel)}
-.satchip b{display:block;font-size:.8rem}
-.satchip small{font-size:.68rem;color:var(--muted)}
+.satchip b{display:block;font-size:.86rem}
+.satchip small{font-size:.74rem;color:var(--muted)}
 .sat-ic{font-size:1.3rem;color:var(--accent);line-height:1}
 .top{position:absolute;inset-block-start:12px;inset-inline-start:12px;inset-inline-end:62px;display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start;pointer-events:none}
 .sum,.legendbox,.bgq{background:color-mix(in srgb,var(--panel) 95%,transparent);border:1px solid var(--line);border-radius:11px;backdrop-filter:blur(5px);box-shadow:0 1px 8px rgba(0,0,0,.08)}
-.sum{margin:0;padding:7px 12px;list-style:none;display:flex;flex-wrap:wrap;gap:4px 16px;font-size:.78rem;pointer-events:auto}
+.sum{margin:0;padding:8px 14px;list-style:none;display:flex;flex-wrap:wrap;gap:4px 18px;font-size:.82rem;pointer-events:auto}
 .sum li{display:flex;flex-direction:column;font-variant-numeric:tabular-nums;color:var(--muted);line-height:1.25}
 .sum:empty{display:none}
-.sum li b{font:700 1.12rem/1.1 var(--font-display);color:var(--ink)}
+.sum li b{font:700 1.18rem/1.1 var(--font-display);color:var(--ink)}
 .sum li.hot b{color:var(--accent)}
 .sum li+li{border-inline-start:1px solid var(--line);padding-inline-start:14px}
 .zoom{position:absolute;inset-block-start:12px;inset-inline-end:12px;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;box-shadow:0 1px 8px rgba(0,0,0,.08)}
 .zoom button{width:40px;height:38px;border:0;background:transparent;font-size:1.2rem;cursor:pointer;line-height:1}
-.zoom button.km{font:700 .72rem var(--font-body)}
+.zoom button.km{font:700 .78rem var(--font-body)}
 .zoom button+button{border-top:1px solid var(--line)}
 .zoom button:hover{background:color-mix(in srgb,var(--ink) 9%,transparent)}
-.bgq{position:absolute;inset-block-start:180px;inset-inline-end:12px;min-width:40px;padding:8px 6px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:.66rem;color:var(--muted)}
+.bgq{position:absolute;inset-block-start:180px;inset-inline-end:12px;min-width:40px;padding:8px 6px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:.72rem;color:var(--muted)}
 .bgq input{writing-mode:vertical-lr;direction:rtl;height:90px;width:18px;accent-color:var(--accent)}
-.legendbox{position:absolute;inset-block-end:12px;inset-inline-start:12px;max-width:min(250px,44%);max-height:calc(100% - 140px);overflow:auto;padding:0 10px;font-size:.78rem}
-.legendbox summary{cursor:pointer;padding:8px 0;font-weight:600;font-size:.8rem}
+.legendbox{position:absolute;inset-block-end:12px;inset-inline-start:12px;max-width:min(270px,44%);max-height:calc(100% - 140px);overflow:auto;padding:0 12px;font-size:.84rem}
+.legendbox summary{cursor:pointer;padding:9px 0;font-weight:600;font-size:.88rem}
 .legendbox[open] summary{border-bottom:1px solid var(--line);margin-bottom:6px}
 .legend{margin:0 0 8px;padding:0;list-style:none;display:flex;flex-direction:column;gap:5px}
 .legend li{display:flex;align-items:center;gap:8px;font-variant-numeric:tabular-nums}
@@ -217,16 +245,16 @@ h2 .n{font:700 .74rem/1 var(--font-display);font-style:normal;width:21px;height:
 .legend label.ed input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;padding:0;border:0}
 .legend label.ed:hover .sw{outline:2px solid var(--accent);outline-offset:1px}
 .legend li.sep{height:1px;background:var(--line);margin:2px 0}
-.lnk{border:0;background:transparent;padding:0 0 8px;color:var(--accent);font-size:.74rem;cursor:pointer;text-decoration:underline}
-.tag{position:absolute;inset-block-start:64px;inset-inline-start:12px;font-size:.8rem;color:var(--muted);background:color-mix(in srgb,var(--panel) 90%,transparent);border:1px solid var(--line);border-radius:8px;padding:4px 10px;max-width:46%}
+.lnk{border:0;background:transparent;padding:0 0 8px;color:var(--accent);font-size:.8rem;cursor:pointer;text-decoration:underline}
+.tag{position:absolute;inset-block-start:64px;inset-inline-start:12px;font-size:.86rem;color:var(--muted);background:color-mix(in srgb,var(--panel) 90%,transparent);border:1px solid var(--line);border-radius:8px;padding:4px 10px;max-width:46%}
 .tag:empty{display:none}
 .tag b{color:var(--ink);font-weight:600}
-.hint{position:absolute;inset-block-end:12px;inset-inline-end:12px;max-width:min(38%,400px);font-size:.82rem;background:var(--ink);color:var(--panel);border-radius:9px;padding:7px 12px}
+.hint{position:absolute;inset-block-end:12px;inset-inline-end:12px;max-width:min(38%,400px);font-size:.88rem;background:var(--ink);color:var(--panel);border-radius:9px;padding:7px 12px}
 .hint:empty{display:none}
 .hint.fade{animation:hintfade .6s 9s forwards}
 @keyframes hintfade{to{opacity:0;visibility:hidden}}
-.tip{position:absolute;z-index:5;pointer-events:none;max-width:250px;font-size:.78rem;line-height:1.55;background:var(--ink);color:var(--panel);border-radius:9px;padding:7px 10px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
-.tip b{display:block;font:700 .86rem var(--font-display);margin-bottom:1px}
+.tip{position:absolute;z-index:5;pointer-events:none;max-width:260px;font-size:.84rem;line-height:1.55;background:var(--ink);color:var(--panel);border-radius:9px;padding:7px 10px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.tip b{display:block;font:700 .92rem var(--font-display);margin-bottom:1px}
 .attr{position:absolute;inset-block-end:2px;inset-inline-end:6px;font-size:.62rem;color:var(--muted);opacity:.85;pointer-events:none;background:color-mix(in srgb,var(--panel) 70%,transparent);padding:0 5px;border-radius:4px}
 .drop{position:absolute;inset:10px;border:2px dashed var(--accent);border-radius:14px;display:flex;align-items:center;justify-content:center;font:700 1.4rem var(--font-display);background:color-mix(in srgb,var(--c-bg) 80%,transparent);pointer-events:none}
 
@@ -238,7 +266,7 @@ h2 .n{font:700 .74rem/1 var(--font-display);font-style:normal;width:21px;height:
   html,body{height:100%}
   #app{display:flex;flex-direction:column;height:100vh;height:100dvh}
   #stage{order:-1;flex:1 1 0;min-height:0}
-  #side{flex:0 0 auto;height:var(--sheet-h,44vh);border-inline-end:0;border-top:1px solid var(--line);border-radius:18px 18px 0 0;box-shadow:0 -6px 20px rgba(0,0,0,.14);padding:0 16px calc(24px + env(safe-area-inset-bottom));gap:18px;position:relative;z-index:6;overscroll-behavior:contain}
+  #side{flex:0 0 auto;height:var(--sheet-h,44vh);border-inline-end:0;border-top:1px solid var(--line);border-radius:18px 18px 0 0;box-shadow:0 -6px 20px rgba(0,0,0,.14);padding:0 16px calc(28px + env(safe-area-inset-bottom));gap:20px;position:relative;z-index:6;overscroll-behavior:contain}
   #side.dragging{transition:none}
   #side:not(.dragging){transition:height .22s ease}
   .grip{display:flex;position:sticky;top:0;z-index:3;justify-content:center;align-items:center;height:30px;margin:0 -16px;background:var(--panel);border-radius:18px 18px 0 0;cursor:grab;touch-action:none;flex:none}
@@ -299,6 +327,7 @@ h2 .n{font:700 .74rem/1 var(--font-display);font-style:normal;width:21px;height:
       <button type="button" id="unit-btn" class="langbtn unitbtn" aria-label="تبديل وحدة المساحة" title="تبديل وحدة المساحة">ha</button>
     </div>
   </header>
+  <p class="byline"><span>تطوير <b>محمد محسن الخياط</b></span><a href="mailto:muhammad.elkhayat@gmail.com" dir="ltr">muhammad.elkhayat@gmail.com</a></p>
 
   <section class="kpi" id="kpi" aria-label="ملخص المشروع" hidden>
     <div class="kt main"><b id="k-pop">—</b><span>عدد السكان المتوقع (نسمة)</span></div>
@@ -306,6 +335,20 @@ h2 .n{font:700 .74rem/1 var(--font-display);font-style:normal;width:21px;height:
     <div class="kt"><b id="k-bld">—</b><span>عدد المباني</span></div>
     <div class="kt"><b id="k-area">—</b><span id="k-area-l">مساحة الأرض (فدان)</span></div>
   </section>
+
+  <details class="consts" id="consts" open>
+    <summary><b>الثوابت</b><span>عدّلها ليُعاد الحساب فورًا</span></summary>
+    <div class="grid2">
+      <label class="fld"><span>حجم الأسرة</span><input id="f-hh" data-k="hh" type="number" inputmode="decimal" min="1" max="10" step="0.1"><em>فرد</em></label>
+      <label class="fld"><span>مساحة الشقة</span><input id="f-aptArea" data-k="aptArea" type="number" inputmode="decimal" min="60" max="300" step="5"><em>م²</em></label>
+    </div>
+    <label class="chk"><input type="checkbox" id="park-on"><span>احسب مواقف السيارات</span></label>
+    <div class="grid2" id="park-fields" hidden>
+      <label class="fld"><span>سيارات لكل شقة</span><input id="f-cars" data-k="cars" type="number" inputmode="decimal" min="0" max="4" step="0.1"><em>سيارة</em></label>
+      <label class="fld"><span>مساحة الموقف</span><input id="f-parkM2" data-k="parkM2" type="number" inputmode="decimal" min="12" max="60" step="1"><em>م²</em></label>
+    </div>
+    <p class="note" id="park-note" hidden>للشقق فقط، ومساحة الموقف شاملة الممرات والمنحدرات.</p>
+  </details>
 
   <section class="grp" aria-labelledby="h-site">
     <h2 id="h-site"><i class="n">1</i>حدود الأرض</h2>
@@ -345,7 +388,7 @@ h2 .n{font:700 .74rem/1 var(--font-display);font-style:normal;width:21px;height:
 
   <section class="grp" id="grp-bld" aria-labelledby="h-b">
     <h2 id="h-b"><i class="n">2</i>اشتراطات الكود العمراني</h2>
-    <p class="note strong">عمارات سكنية فقط. المباني المطلة على الطرق A وB وC مختلطة الاستعمال (أدوار تجارية ثم سكنية)، والداخلية سكنية، ومراكز الخدمات في قلب كل مديول.</p>
+    <p class="note strong">عمارات سكنية فقط. المطلّة على الطرق A وB وC مختلطة (تجاري ثم سكني)، والداخلية سكنية، والخدمات في قلب كل مديول.</p>
     <div class="hier h4" role="group" aria-label="أدوار المباني">
       <span></span><span class="hc">عدد الأدوار</span>
       <span class="hn"><i class="sw" style="background:var(--c-mix)"></i>مختلط على الطريق A</span>
@@ -357,15 +400,12 @@ h2 .n{font:700 .74rem/1 var(--font-display);font-style:normal;width:21px;height:
       <span class="hn"><i class="sw" style="background:var(--c-res)"></i>سكني داخل المديول</span>
       <label class="fld mini"><input id="f-fI" data-k="fI" aria-label="أدوار المباني السكنية الداخلية" type="number" inputmode="numeric" min="1" max="40" step="1"></label>
     </div>
-    <div class="grid2">
-      <label class="fld"><span>الأدوار التجارية في المبنى المختلط</span><input id="f-comFloors" data-k="comFloors" type="number" inputmode="numeric" min="0" max="6" step="1"><em>دور</em></label>
-      <label class="fld"><span>مساحة الشقة الإجمالية</span><input id="f-aptArea" data-k="aptArea" type="number" inputmode="decimal" min="60" max="300" step="5"><em>م²</em></label>
-    </div>
-    <div class="lbl sp">الارتدادات وأبعاد القطعة</div>
+    <label class="fld wide"><span>الأدوار التجارية في المبنى المختلط</span><input id="f-comFloors" data-k="comFloors" type="number" inputmode="numeric" min="0" max="6" step="1"><em>دور</em></label>
+    <div class="lbl sp">الارتدادات والقطعة</div>
     <p class="note strong" id="court-note"></p>
     <div class="grid2">
       <label class="fld"><span>الارتداد الأمامي</span><input id="f-front" data-k="front" type="number" inputmode="decimal" min="0" max="20" step="0.5"><em>م</em></label>
-      <label class="fld"><span>الارتداد الخلفي (فناء مشترك)</span><input id="f-rear" data-k="rear" type="number" inputmode="decimal" min="0" max="16" step="0.5"><em>م</em></label>
+      <label class="fld"><span>الارتداد الخلفي</span><input id="f-rear" data-k="rear" type="number" inputmode="decimal" min="0" max="16" step="0.5"><em>م</em></label>
       <label class="fld"><span>عرض القطعة</span><input id="f-plotW" data-k="plotW" type="number" inputmode="decimal" min="8" max="60" step="1"><em>م</em></label>
       <label class="fld"><span>عمق القطعة</span><input id="f-plotD" data-k="plotD" type="number" inputmode="decimal" min="10" max="80" step="1"><em>م</em></label>
     </div>
@@ -378,12 +418,12 @@ h2 .n{font:700 .74rem/1 var(--font-display);font-style:normal;width:21px;height:
 
   <section class="grp" id="grp-srv" aria-labelledby="h-srv">
     <h2 id="h-srv"><i class="n">3</i>مراكز الخدمات</h2>
-    <label class="chk"><input type="checkbox" id="srv-on" checked><span>إضافة مراكز خدمات (تعليمية، صحية، دينية، تجارية، إدارية)</span></label>
+    <label class="chk"><input type="checkbox" id="srv-on" checked><span>إضافة مراكز خدمات</span></label>
     <div class="grid2" id="srv-fields">
       <label class="fld"><span>حجم المركز</span><input id="f-srvSz" data-k="srvSz" type="number" inputmode="decimal" min="40" max="300" step="10"><em>م</em></label>
       <label class="fld"><span>أدوار الخدمات</span><input id="f-fS" data-k="fS" type="number" inputmode="numeric" min="1" max="20" step="1"><em>دور</em></label>
     </div>
-    <p class="note" id="srv-note">يقع مركز الخدمات في قلب كل مديول حول الساحة: تُدمج قطع النافذة المحيطة في قطع خدمية بعدد أدوار الخدمات.</p>
+    <p class="note" id="srv-note">مراكز تعليمية وصحية ودينية وتجارية وإدارية، في قلب كل مديول حول الساحة.</p>
   </section>
 
   <section class="grp" id="grp-net" aria-labelledby="h-n">
@@ -404,7 +444,7 @@ h2 .n{font:700 .74rem/1 var(--font-display);font-style:normal;width:21px;height:
       <label class="fld"><span>عرض شوارع المشاة</span><input id="f-pedW" data-k="pedW" type="number" inputmode="decimal" min="4" max="30" step="1"><em>م</em></label>
       <label class="fld"><span>ساحة المديول</span><input id="f-plaza" data-k="plaza" type="number" inputmode="decimal" min="0" max="120" step="5"><em>م</em></label>
     </div>
-    <p class="note" id="net-note">تُقرَّب المسافات إلى مضاعفات تباعد الشارع C، وتُزاح الشبكة تلقائيًا لتفادي الشرائح الضيقة. الساحة في مركز كل مديول كامل وحولها مركز الخدمات.</p>
+    <p class="note" id="net-note">تُقرَّب التباعدات إلى مضاعفات تباعد الشارع C، وتُزاح الشبكة تلقائيًا لتفادي الشرائح الضيقة.</p>
     <details class="more">
       <summary>الطريق المحيط واتجاه الشبكة</summary>
       <div class="grid2">
@@ -421,7 +461,7 @@ h2 .n{font:700 .74rem/1 var(--font-display);font-style:normal;width:21px;height:
 
   <section class="grp" id="grp-env" aria-labelledby="h-env">
     <h2 id="h-env"><i class="n">5</i>دراسة بيئية سريعة (الشمس والرياح)</h2>
-    <p class="note">فرز أولي يقارن زوايا الشبكة بحسب إشعاع الشمس الصيفي واتجاه الرياح في الموقع، ثم يقترح الزاوية الأنسب. للقرار النهائي راجعه بمحاكاة تفصيلية.</p>
+    <p class="note">فرز أولي يقارن زوايا الشبكة بحسب شمس الصيف واتجاه الرياح، ثم يقترح الأنسب. للقرار النهائي استخدم محاكاة تفصيلية.</p>
     <div class="grid2">
       <label class="fld stack"><span>خط العرض</span><input id="env-lat" type="number" inputmode="decimal" min="-66" max="66" step="0.01" value="30.04"></label>
       <label class="fld stack"><span>خط الطول</span><input id="env-lon" type="number" inputmode="decimal" min="-180" max="180" step="0.01" value="31.24"></label>
@@ -463,7 +503,7 @@ h2 .n{font:700 .74rem/1 var(--font-display);font-style:normal;width:21px;height:
       <div class="row" id="env-top"></div>
       <button type="button" id="env-apply" class="btn primary">طبّق الزاوية الأفضل</button>
       <p class="note" id="env-delta" role="status"></p>
-      <p class="note">الدرجة نسبية بين الزوايا المقارنة (1 = الأفضل). لا تحسب ظلال المباني على بعضها ولا تسارع الهواء في الأزقة، وبيانات الرياح تصف التدفق الإقليمي العام.</p>
+      <p class="note">الدرجة نسبية بين الزوايا المقارنة (1 = الأفضل). لا تحسب ظلال المباني ولا تسارع الهواء في الأزقة، وبيانات الرياح تصف التدفق الإقليمي العام.</p>
     </div>
     <p class="note" id="env-attr" hidden>بيانات الرياح: Open-Meteo.com (ترخيص CC BY 4.0، للاستخدام غير التجاري).</p>
   </section>
@@ -504,12 +544,17 @@ h2 .n{font:700 .74rem/1 var(--font-display);font-style:normal;width:21px;height:
       <button type="button" id="btn-png" class="btn">صورة PNG</button>
       <button type="button" id="btn-share" class="btn" hidden>مشاركة الصورة</button>
     </div>
-    <p class="note" id="export-note">الملف المضغوط يحوي DXF بالمتر للأوتوكاد. إن كانت الأرض من KMZ يضاف KML وGeoJSON بالإحداثيات الحقيقية.</p>
+    <p class="note" id="export-note">يحوي الملف المضغوط DXF بالمتر للأوتوكاد. إن كانت الأرض من KMZ يضاف KML وGeoJSON بالإحداثيات الحقيقية.</p>
   </section>
 
   <footer class="foot">
-    <p>الأرقام تقديرية للدراسة الأولية: متوسط حجم الأسرة 4.2 فرد، والمساحة الإجمالية للشقة تُضبط من الاشتراطات. القطع داخل المديول الكامل تتكرر بالتصميم نفسه.</p>
-    <p class="credit"><span>تطوير</span> <b dir="ltr">Muhammad Elkhayat</b> · <a href="mailto:muhammad.elkhayat@gmail.com" dir="ltr">muhammad.elkhayat@gmail.com</a></p>
+    <p class="disc">الأرقام تقديرية للدراسة الأولية وتعتمد على الثوابت أعلاه. القطع داخل المديول الكامل تتكرر بالتصميم نفسه.</p>
+    <div class="credit">
+      <span class="cr-l">تطوير وتصميم</span>
+      <b class="cr-n">محمد محسن الخياط</b>
+      <span class="cr-r">مخطط حضري وإقليمي</span>
+      <a href="mailto:muhammad.elkhayat@gmail.com" dir="ltr">muhammad.elkhayat@gmail.com</a>
+    </div>
   </footer>
 </aside>
 
@@ -8200,7 +8245,9 @@ h2 .n{font:700 .74rem/1 var(--font-display);font-style:normal;width:21px;height:
   // fA..fI: أدوار المباني حسب الواجهة (A/B/C/داخل المديول)، fS: أدوار الخدمات، comFloors: الأدوار التجارية في المبنى المختلط
   const NET_DEFAULTS = {
     aSp: 4000, bSp: 1000, cSp: 500, wA: 60, wB: 36, wC: 24, pedW: 10, plaza: 40, shiftX: 0, shiftY: 0,
-    fA: 12, fB: 8, fC: 6, fI: 4, fS: 3, comFloors: 1, srvOn: 1, srvSz: 100, srvSp: 400, aptArea: 140
+    fA: 12, fB: 8, fC: 6, fI: 4, fS: 3, comFloors: 1, srvOn: 1, srvSz: 100, srvSp: 400, aptArea: 140,
+    hh: PERSONS_PER_UNIT,                      // متوسط حجم الأسرة (فرد/شقة)
+    parkOn: 0, cars: 1, parkM2: 25             // مواقف السيارات (اختيارية): سيارات لكل شقة، ومساحة الموقف الإجمالية بممراته
   };
   const CATS = ['a', 'b', 'c', 'i', 's'];
   // الاشتراطات الافتراضية: مبانٍ متلاصقة جانبيًا (بلا ارتداد جانبي)، وارتداد خلفي 9 م يصنع فناءً مشتركًا عرضه 18 م بين ظهري صفين
@@ -8499,10 +8546,12 @@ h2 .n{font:700 .74rem/1 var(--font-display);font-style:normal;width:21px;height:
     const dflt = defaultsFor();
     const num = k => { o[k] = Number(o[k]); if (!isFinite(o[k])) o[k] = dflt[k]; };
     ['plotW', 'plotD', 'front', 'rear', 'ringW', 'aSp', 'bSp', 'cSp', 'wA', 'wB', 'wC', 'pedW', 'plaza', 'shiftX', 'shiftY',
-      'fA', 'fB', 'fC', 'fI', 'fS', 'comFloors', 'srvSz', 'srvSp', 'aptArea'].forEach(num);
+      'fA', 'fB', 'fC', 'fI', 'fS', 'comFloors', 'srvSz', 'srvSp', 'aptArea', 'hh', 'cars', 'parkM2'].forEach(num);
     o.srvOn = (o.srvOn === undefined || o.srvOn === null || o.srvOn === '') ? dflt.srvOn : (Number(o.srvOn) ? 1 : 0);
+    o.parkOn = Number(o.parkOn) ? 1 : 0;
     for (const k of ['fA', 'fB', 'fC', 'fI', 'fS']) o[k] = Math.max(1, Math.round(o[k]));
     o.comFloors = Math.max(0, Math.round(o.comFloors)); o.srvSz = Math.max(30, o.srvSz); o.srvSp = Math.max(150, o.srvSp); o.aptArea = Math.max(40, o.aptArea);
+    o.hh = Math.min(10, Math.max(1, o.hh)); o.cars = Math.min(4, Math.max(0, o.cars)); o.parkM2 = Math.min(60, Math.max(12, o.parkM2));
     o.plotW = Math.max(6, o.plotW); o.plotD = Math.max(8, o.plotD);
     o.front = Math.max(0, o.front); o.rear = Math.min(16, Math.max(0, o.rear)); o.side = 0;   // لا ارتداد جانبي: الارتداد الخلفي يصنع الفناء المشترك
     o.ringW = Math.max(4, o.ringW);
@@ -8626,27 +8675,36 @@ h2 .n{font:700 .74rem/1 var(--font-display);font-style:normal;width:21px;height:
     }
     return {
       byCat, apartments, units: apartments, gfaRes, gfaCom, gfaSrv, gfa: gfaRes + gfaCom + gfaSrv, nMixed, nRes, nSrv,
-      avgApt: apartments ? gfaRes / apartments : 0, population: Math.round(apartments * PERSONS_PER_UNIT)
+      avgApt: apartments ? gfaRes / apartments : 0, population: Math.round(apartments * o.hh), resFp
     };
+  }
+  // مواقف السيارات (اختيارية): للشقق فقط. المساحة الإجمالية للموقف تشمل الممرات والمنحدرات.
+  // الأقبية: عدد الطوابق تحت بصمات المباني السكنية والمختلطة، وبديلها موقف مكشوف يأخذ نسبةً من مساحة الأرض.
+  function parkStats(u, o, siteArea) {
+    if (!o.parkOn) return { parkSpaces: 0, parkArea: 0, parkLevels: 0, parkPct: 0 };
+    const spaces = Math.ceil(u.apartments * o.cars), area = spaces * o.parkM2;
+    return { parkSpaces: spaces, parkArea: area, parkLevels: u.resFp > 0 ? Math.ceil(area / u.resFp) : 0, parkPct: siteArea > 0 ? area / siteArea : 0 };
   }
   function normOpts(o, dflt) {
     const num = k => { o[k] = Number(o[k]); if (!isFinite(o[k])) o[k] = dflt[k]; };
-    ['fA', 'fB', 'fC', 'fI', 'fS', 'comFloors', 'srvSz', 'srvSp', 'aptArea'].forEach(num);
+    ['fA', 'fB', 'fC', 'fI', 'fS', 'comFloors', 'srvSz', 'srvSp', 'aptArea', 'hh', 'cars', 'parkM2'].forEach(num);
     o.srvOn = (o.srvOn === undefined || o.srvOn === null || o.srvOn === '') ? dflt.srvOn : (Number(o.srvOn) ? 1 : 0);
+    o.parkOn = Number(o.parkOn) ? 1 : 0;
     for (const k of ['fA', 'fB', 'fC', 'fI', 'fS']) o[k] = Math.max(1, Math.round(o[k]));
     o.comFloors = Math.max(0, Math.round(o.comFloors)); o.srvSz = Math.max(30, o.srvSz); o.srvSp = Math.max(150, o.srvSp); o.aptArea = Math.max(40, o.aptArea);
+    o.hh = Math.min(10, Math.max(1, o.hh)); o.cars = Math.min(4, Math.max(0, o.cars)); o.parkM2 = Math.min(60, Math.max(12, o.parkM2));
   }
   // تغيير الأدوار/مساحة الشقة لا يغيّر الهندسة: تُعاد الإحصاءات فقط
   function restat(res, userOpts) {
     if (!res || res.mode !== 'net') return false;
     const o = Object.assign({}, res.opts);
-    for (const k of ['fA', 'fB', 'fC', 'fI', 'fS', 'comFloors', 'aptArea']) if (userOpts[k] !== undefined) o[k] = userOpts[k];
+    for (const k of ['fA', 'fB', 'fC', 'fI', 'fS', 'comFloors', 'aptArea', 'hh', 'parkOn', 'cars', 'parkM2']) if (userOpts[k] !== undefined) o[k] = userOpts[k];
     normOpts(o, defaultsFor());
     res.opts = o;
     const seen = new Set();
     for (const c of res.cells) if (!seen.has(c.fab)) { seen.add(c.fab); recat(c.fab, o); }
     const u = netUse(res.cells, o), s = res.stats;
-    Object.assign(s, u, { gfa: u.gfa, population: u.population, density: u.population / (s.siteArea / FEDDAN), far: u.gfa / s.siteArea });
+    Object.assign(s, u, { gfa: u.gfa, population: u.population, density: u.population / (s.siteArea / FEDDAN), far: u.gfa / s.siteArea }, parkStats(u, o, s.siteArea));
     return true;
   }
 
@@ -8755,7 +8813,7 @@ h2 .n{font:700 .74rem/1 var(--font-display);font-style:normal;width:21px;height:
       pctRoads: (ringArea_ + aA + aB + aC) / siteArea, pctWalk: acc.pedArea / siteArea,
       pctPlots: acc.plotsArea / siteArea, pctGreen: greenArea / siteArea, courtArea: acc.courtArea, nCourt: acc.nCourt, pctCourt: acc.courtArea / siteArea,
       aMult, bMult, cSp, top, nxl: xl.length, nyl: yl.length
-    }, use);
+    }, use, parkStats(use, o, siteArea));
     const firstFull = cells.find(c => c.fab.grid);
     const worldLines = lines.map(l => ({ cls: l.cls, a: rotRing([l.a], theta)[0], b: rotRing([l.b], theta)[0] }));
     return {
@@ -8988,12 +9046,12 @@ h2 .n{font:700 .74rem/1 var(--font-display);font-style:normal;width:21px;height:
       const block = m[0];
       const nm = /<(?:\w+:)?name\b[^>]*>([\s\S]*?)<\/(?:\w+:)?name>/i.exec(block);
       const name = nm ? unCdata(nm[1]) : '';
-      const rings = [];
+      const rings = [], hl = [];   // hl: عدد الفتحات (حدود داخلية) لكل حلقة
       const polyRe = /<(?:\w+:)?Polygon\b[\s\S]*?<\/(?:\w+:)?Polygon>/gi;
       let pm;
       while ((pm = polyRe.exec(block))) {
         const ob = /<(?:\w+:)?outerBoundaryIs\b[\s\S]*?<(?:\w+:)?coordinates\b[^>]*>([\s\S]*?)<\/(?:\w+:)?coordinates>/i.exec(pm[0]);
-        if (ob) rings.push(closeAndClean(parseCoords(ob[1])));
+        if (ob) { rings.push(closeAndClean(parseCoords(ob[1]))); hl.push((pm[0].match(/<(?:\w+:)?innerBoundaryIs\b/gi) || []).length); }
       }
       const lineRe = /<(?:\w+:)?(?:LineString|LinearRing)\b[\s\S]*?<(?:\w+:)?coordinates\b[^>]*>([\s\S]*?)<\/(?:\w+:)?coordinates>/gi;
       let lm;
@@ -9004,12 +9062,12 @@ h2 .n{font:700 .74rem/1 var(--font-display);font-style:normal;width:21px;height:
           const a = pts[0], b = pts[pts.length - 1];
           const lat0 = a[1], sc = scales(lat0);
           const gap = Math.hypot((a[0] - b[0]) * sc.mLon, (a[1] - b[1]) * sc.mLat);
-          if (gap < 5) rings.push(closeAndClean(pts));
+          if (gap < 5) { rings.push(closeAndClean(pts)); hl.push(0); }
         }
       }
-      for (const r of rings) {
-        if (r.length >= 3) feats.push({ name: name || ('أرض ' + (++idx)), ring: r, area: ringAreaDeg(r) });
-      }
+      rings.forEach((r, i) => {
+        if (r.length >= 3) feats.push({ name: name || ('أرض ' + (++idx)), ring: r, area: ringAreaDeg(r), holes: hl[i] });
+      });
     }
     feats.sort((a, b) => b.area - a.area);
     return feats;
@@ -9021,19 +9079,19 @@ h2 .n{font:700 .74rem/1 var(--font-display);font-style:normal;width:21px;height:
   const orient = (r, ccw) => ((ringSigned(r) > 0) === ccw ? r : r.slice().reverse());
 
   const LAYERS = [
-    { key: 'site', dxf: 'SITE', color: 1, ar: 'حدود الأرض', en: 'Site boundary', kml: 'ff1b43d8', fill: '00000000', line: 3 },
+    { key: 'site', dxf: 'SITE', color: 1, ar: 'حدود الأرض', en: 'Site boundary', kml: 'ff223bc2', fill: '00000000', line: 3 },
     { key: 'ring', dxf: 'RING_ROAD', color: 8, ar: 'الطريق المحيط', en: 'Perimeter road', kml: 'ff4a4a4a', fill: 'cc6b6b6b', line: 1 },
     { key: 'a', dxf: 'ROAD_A', color: 250, ar: 'الطريق A (رئيسي)', en: 'Road A (arterial)', kml: 'ff2a2a2a', fill: 'cc3e3e3e', line: 1 },
     { key: 'b', dxf: 'ROAD_B', color: 8, ar: 'الطريق B (ترام)', en: 'Road B (tram)', kml: 'ff444444', fill: 'cc58606a', line: 1 },
     { key: 'c', dxf: 'ROAD_C', color: 9, ar: 'الشارع C (سيارات)', en: 'Street C (vehicular)', kml: 'ff666666', fill: 'cc7c8993', line: 1 },
-    { key: 'tram', dxf: 'TRAM', color: 4, ar: 'حرم الترام', en: 'Tram right-of-way', kml: 'ff838f2f', fill: 'cc838f2f', line: 1 },
-    { key: 'ped', dxf: 'PEDESTRIAN', color: 41, ar: 'شوارع المشاة (فراغات داخلية)', en: 'Pedestrian streets (internal spaces)', kml: 'ff8aa8b8', fill: 'ccb8d9e3', line: 1 },
+    { key: 'tram', dxf: 'TRAM', color: 4, ar: 'حرم الترام', en: 'Tram right-of-way', kml: 'ff7e8a1a', fill: 'cc7e8a1a', line: 1 },
+    { key: 'ped', dxf: 'PEDESTRIAN', color: 41, ar: 'شوارع المشاة (فراغات داخلية)', en: 'Pedestrian streets (internal spaces)', kml: 'ffa3b6c2', fill: 'cccfdde5', line: 1 },
     { key: 'plots', dxf: 'PLOTS', color: 2, ar: 'قطع الأراضي', en: 'Plots', kml: 'ff3a3a3a', fill: '44ffffff', line: 1 },
-    { key: 'buildings', dxf: 'BUILDINGS', color: 2, ar: 'مسقط المباني السكنية', en: 'Residential building footprints', kml: 'ff2f9fc0', fill: 'cc4cc9f2', line: 1 },
-    { key: 'bld_mix', dxf: 'BUILDINGS_MIXED', color: 30, ar: 'مباني مختلطة الاستعمال (تجاري + سكني)', en: 'Mixed-use buildings (commercial + residential)', kml: 'ff2f5fc8', fill: 'cc3a7bec', line: 1 },
-    { key: 'bld_srv', dxf: 'BUILDINGS_SERVICES', color: 200, ar: 'مباني الخدمات', en: 'Service buildings', kml: 'ff8a4f6a', fill: 'ccc06f8a', line: 1 },
-    { key: 'court', dxf: 'COURTYARDS', color: 92, ar: 'أفنية مشتركة (حدائق السكان)', en: 'Shared courtyards (residents’ gardens)', kml: 'ff3f8f3f', fill: 'cc7fd07a', line: 1 },
-    { key: 'green', dxf: 'GREEN', color: 3, ar: 'ساحات ومساحات خضراء', en: 'Plazas and green space', kml: 'ff2f7a2f', fill: 'cc6ec26e', line: 1 }
+    { key: 'buildings', dxf: 'BUILDINGS', color: 2, ar: 'مسقط المباني السكنية', en: 'Residential building footprints', kml: 'ff3e9ab5', fill: 'cc8ed5eb', line: 1 },
+    { key: 'bld_mix', dxf: 'BUILDINGS_MIXED', color: 30, ar: 'مباني مختلطة الاستعمال (تجاري + سكني)', en: 'Mixed-use buildings (commercial + residential)', kml: 'ff3a65b2', fill: 'cc5f92e0', line: 1 },
+    { key: 'bld_srv', dxf: 'BUILDINGS_SERVICES', color: 200, ar: 'مباني الخدمات', en: 'Service buildings', kml: 'ff90525f', fill: 'ccb57b8a', line: 1 },
+    { key: 'court', dxf: 'COURTYARDS', color: 92, ar: 'أفنية مشتركة (حدائق السكان)', en: 'Shared courtyards (residents’ gardens)', kml: 'ff637f3f', fill: 'ccaac786', line: 1 },
+    { key: 'green', dxf: 'GREEN', color: 3, ar: 'ساحات ومساحات خضراء', en: 'Plazas and green space', kml: 'ff4a7f4f', fill: 'cca0cba8', line: 1 }
   ];
   const lname = (l, lang) => (lang === 'en' ? l.en : l.ar);
 
@@ -9354,7 +9412,6 @@ h2 .n{font:700 .74rem/1 var(--font-display);font-style:normal;width:21px;height:
     'أو اسحب الملف وأفلته على لوحة الرسم': 'or drag and drop it onto the canvas',
     'الأراضي (المضلعات) في الملف': 'Sites (polygons) in the file',
     'اشتراطات الكود العمراني': 'Urban code requirements',
-    'عمارات سكنية فقط. المباني المطلة على الطرق A وB وC مختلطة الاستعمال (أدوار تجارية ثم سكنية)، والداخلية سكنية، ومراكز الخدمات في قلب كل مديول.': 'Apartment buildings only. Buildings fronting roads A, B and C are mixed-use (commercial floors below, residential above); interior buildings are residential; service centres sit at the heart of each module.',
     'أدوار المباني': 'Building floors',
     'عدد الأدوار': 'Floors',
     'مختلط على الطريق A': 'Mixed-use on road A',
@@ -9367,12 +9424,9 @@ h2 .n{font:700 .74rem/1 var(--font-display);font-style:normal;width:21px;height:
     'أدوار المباني السكنية الداخلية': 'Floors of interior residential buildings',
     'الأدوار التجارية في المبنى المختلط': 'Commercial floors in mixed-use building',
     'دور': 'floors',
-    'مساحة الشقة الإجمالية': 'Gross apartment area',
     'م²': 'm²',
     'م': 'm',
-    'الارتدادات وأبعاد القطعة': 'Setbacks and plot dimensions',
     'الارتداد الأمامي': 'Front setback',
-    'الارتداد الخلفي (فناء مشترك)': 'Rear setback (shared courtyard)',
     'عرض القطعة': 'Plot width',
     'عمق القطعة': 'Plot depth',
     'تلوين المباني حسب': 'Colour buildings by',
@@ -9380,10 +9434,8 @@ h2 .n{font:700 .74rem/1 var(--font-display);font-style:normal;width:21px;height:
     'الاستعمال': 'Use',
     'الارتفاع': 'Height',
     'مراكز الخدمات': 'Service centres',
-    'إضافة مراكز خدمات (تعليمية، صحية، دينية، تجارية، إدارية)': 'Add service centres (education, health, religious, commercial, administrative)',
     'حجم المركز': 'Centre size',
     'أدوار الخدمات': 'Service floors',
-    'يقع مركز الخدمات في قلب كل مديول حول الساحة: تُدمج قطع النافذة المحيطة في قطع خدمية بعدد أدوار الخدمات.': 'Each module has a service centre at its core around the plaza: the surrounding plots are merged into service plots with the service floor count.',
     'رتب الطرق': 'Road hierarchy',
     'كل (م)': 'Every (m)',
     'العرض (م)': 'Width (m)',
@@ -9398,7 +9450,6 @@ h2 .n{font:700 .74rem/1 var(--font-display);font-style:normal;width:21px;height:
     'عرض الشارع C بالمتر': 'Width of street C in metres',
     'عرض شوارع المشاة': 'Pedestrian street width',
     'ساحة المديول': 'Module plaza',
-    'تُقرَّب المسافات إلى مضاعفات تباعد الشارع C، وتُزاح الشبكة تلقائيًا لتفادي الشرائح الضيقة. الساحة في مركز كل مديول كامل وحولها مركز الخدمات.': 'Spacings are rounded to multiples of street C spacing, and the grid is shifted automatically to avoid thin strips. The plaza is at the centre of each full module, surrounded by the service centre.',
     'الطريق المحيط واتجاه الشبكة': 'Perimeter road and grid orientation',
     'عرض الطريق المحيط': 'Perimeter road width',
     'إزاحة الشبكة (س)': 'Grid offset (x)',
@@ -9422,8 +9473,6 @@ h2 .n{font:700 .74rem/1 var(--font-display);font-style:normal;width:21px;height:
     'تصدير': 'Export',
     'ملف DXF وKML (ZIP)': 'DXF & KML files (ZIP)',
     'صورة PNG': 'PNG image',
-    'الملف المضغوط يحوي DXF بالمتر للأوتوكاد. إن كانت الأرض من KMZ يضاف KML وGeoJSON بالإحداثيات الحقيقية.': 'The ZIP holds a DXF in metres for AutoCAD. If the site came from a KMZ, KML and GeoJSON files with real coordinates are added.',
-    'الأرقام تقديرية للدراسة الأولية: متوسط حجم الأسرة 4.2 فرد، والمساحة الإجمالية للشقة تُضبط من الاشتراطات. القطع داخل المديول الكامل تتكرر بالتصميم نفسه.': 'Figures are rough estimates for early-stage studies: average household size is 4.2 persons, and the gross apartment area is set under the requirements. Plots inside a full module repeat the same design.',
     'تطوير': 'Developed by',
     'لوحة الرسم': 'Drawing canvas',
     'مخطط الأرض': 'Site plan',
@@ -9520,8 +9569,6 @@ h2 .n{font:700 .74rem/1 var(--font-display);font-style:normal;width:21px;height:
     'انقر النقطة الأولى أو اضغط Enter لإغلاق المضلع ({0} نقاط).': 'Click the first point or press Enter to close the polygon ({0} points).',
     'اسحب النقاط الحمراء لتعديل الحدود. مرّر المؤشر على أي مبنى لترى استعماله وارتفاعه.': 'Drag the red points to edit the boundary. Hover over any building to see its use and height.',
     'العجلة للتقريب والسحب للتحريك. مرّر المؤشر على أي مبنى لتفاصيله.': 'Use the wheel to zoom and drag to pan. Hover over any building for details.',
-    'بلا ارتداد جانبي: العمارات متلاصقة في واجهة متصلة. الارتداد الخلفي لصفين متقابلين يجتمع في فناء مشترك مغلق بجناح عند طرفيه، فيظهر حديقةً للسكان': 'No side setback: buildings are attached in a continuous frontage. The rear setbacks of two back-to-back rows merge into a shared courtyard, closed by a wing at each end, which reads as a residents’ garden',
-    ' بعرض نحو {0} م.': ' about {0} m wide.',
     'استبدال الصورة': 'Replace image',
     'إظهار': 'Show',
     'تفعيل الصورة الفضائية': 'Turn on satellite imagery',
@@ -9590,7 +9637,6 @@ h2 .n{font:700 .74rem/1 var(--font-display);font-style:normal;width:21px;height:
     'الدرجة الكلية': 'Overall score',
     'وردة الرياح (من أين تهب)': 'Wind rose (direction the wind blows from)',
     'دراسة بيئية سريعة (الشمس والرياح)': 'Quick environmental study (sun and wind)',
-    'فرز أولي يقارن زوايا الشبكة بحسب إشعاع الشمس الصيفي واتجاه الرياح في الموقع، ثم يقترح الزاوية الأنسب. للقرار النهائي راجعه بمحاكاة تفصيلية.': 'A first-pass screening that compares grid angles by summer solar radiation and the prevailing wind at the site, then suggests the most suitable angle. For the final decision, verify with a detailed simulation.',
     'خط العرض': 'Latitude',
     'خط الطول': 'Longitude',
     'إحداثيات أدخلتَها يدويًا.': 'Coordinates entered manually.',
@@ -9642,8 +9688,42 @@ h2 .n{font:700 .74rem/1 var(--font-display);font-style:normal;width:21px;height:
     'الزاوية الحالية: {0}° (درجتها {1}).': 'Current angle: {0}° (score {1}).',
     'بلا بيانات رياح: الدرجة شمسية فقط.': 'No wind data: the score is solar only.',
     'بعد تطبيق {0}°: السكان {1} ← {2} ({3}%).': 'After applying {0}°: population {1} → {2} ({3}%).',
-    'الدرجة نسبية بين الزوايا المقارنة (1 = الأفضل). لا تحسب ظلال المباني على بعضها ولا تسارع الهواء في الأزقة، وبيانات الرياح تصف التدفق الإقليمي العام.': 'The score is relative among the compared angles (1 = best). It does not model building-on-building shadows or air acceleration in lanes, and wind data describe the general regional flow.',
-    'بيانات الرياح: Open-Meteo.com (ترخيص CC BY 4.0، للاستخدام غير التجاري).': 'Wind data: Open-Meteo.com (CC BY 4.0, non-commercial use).'
+    'بيانات الرياح: Open-Meteo.com (ترخيص CC BY 4.0، للاستخدام غير التجاري).': 'Wind data: Open-Meteo.com (CC BY 4.0, non-commercial use).',
+    'محمد محسن الخياط': 'Muhammad Mohsen Elkhayat',
+    'الثوابت': 'Constants',
+    'عدّلها ليُعاد الحساب فورًا': 'Edit to recalculate instantly',
+    'حجم الأسرة': 'Household size',
+    'فرد': 'persons',
+    'مساحة الشقة': 'Gross apt. area',
+    'احسب مواقف السيارات': 'Calculate car parking',
+    'سيارات لكل شقة': 'Cars per apartment',
+    'سيارة': 'cars',
+    'مساحة الموقف': 'Area per space',
+    'للشقق فقط، ومساحة الموقف شاملة الممرات والمنحدرات.': 'Apartments only. Space area includes aisles and ramps.',
+    'عمارات سكنية فقط. المطلّة على الطرق A وB وC مختلطة (تجاري ثم سكني)، والداخلية سكنية، والخدمات في قلب كل مديول.': 'Residential blocks only. Those fronting roads A, B and C are mixed-use (commercial, then residential), interior ones are residential, and services sit at the heart of each module.',
+    'الارتدادات والقطعة': 'Setbacks and plot',
+    'تُقرَّب التباعدات إلى مضاعفات تباعد الشارع C، وتُزاح الشبكة تلقائيًا لتفادي الشرائح الضيقة.': 'Spacings are rounded to multiples of the street C spacing, and the grid is shifted automatically to avoid narrow slivers.',
+    'فرز أولي يقارن زوايا الشبكة بحسب شمس الصيف واتجاه الرياح، ثم يقترح الأنسب. للقرار النهائي استخدم محاكاة تفصيلية.': 'A first-pass screening that compares grid angles by summer sun and wind direction, then suggests the best one. For the final decision use a detailed simulation.',
+    'الدرجة نسبية بين الزوايا المقارنة (1 = الأفضل). لا تحسب ظلال المباني ولا تسارع الهواء في الأزقة، وبيانات الرياح تصف التدفق الإقليمي العام.': 'The score is relative among the compared angles (1 = best). It ignores building shadows and air acceleration in alleys, and wind data describes the general regional flow.',
+    'يحوي الملف المضغوط DXF بالمتر للأوتوكاد. إن كانت الأرض من KMZ يضاف KML وGeoJSON بالإحداثيات الحقيقية.': 'The ZIP holds a DXF in metres for AutoCAD. If the site came from KMZ, a KML and GeoJSON with real coordinates are added.',
+    'الأرقام تقديرية للدراسة الأولية وتعتمد على الثوابت أعلاه. القطع داخل المديول الكامل تتكرر بالتصميم نفسه.': 'Figures are estimates for early-stage study and depend on the constants above. Plots inside a full module repeat the same design.',
+    'تطوير وتصميم': 'Developed & designed by',
+    'مخطط حضري وإقليمي': 'Urban & Regional Planner',
+    'العمارات متلاصقة بلا ارتداد جانبي، والارتداد الخلفي لصفّين متقابلين يكوّن فناءً مشتركًا': 'Buildings are attached with no side setback, and the rear setback of two facing rows forms a shared courtyard',
+    ' عرضه {0} م.': ' {0} m wide.',
+    'في الملف {0} فتحة (حدود داخلية) لا تُدعم، فحُسبت جزءًا من الأرض. اطرح مساحتها يدويًا من النتائج.': 'The file has {0} hole(s) (inner boundaries). They are not supported, so they were counted as part of the site. Subtract their area from the results manually.',
+    'مواقف السيارات': 'Car parking',
+    '{0} موقف': '{0} spaces',
+    'مساحة المواقف': 'Parking area',
+    'قبو تحت المباني': 'Basement under buildings',
+    'طابق واحد': 'One level',
+    'طابقان': 'Two levels',
+    '{0} طوابق': '{0} levels',
+    'لو كانت مكشوفة': 'If at surface level',
+    '{0}% من الأرض': '{0}% of the site',
+    'الارتداد الخلفي': 'Rear setback',
+    'إضافة مراكز خدمات': 'Add service centres',
+    'مراكز تعليمية وصحية ودينية وتجارية وإدارية، في قلب كل مديول حول الساحة.': 'Educational, health, religious, commercial and administrative centres, at the heart of each module around the plaza.'
   };
   // أسماء طبقات التصدير (KML/DXF) وعناصره
   const EXPORT_EN = {};
@@ -9824,7 +9904,7 @@ h2 .n{font:700 .74rem/1 var(--font-display);font-style:normal;width:21px;height:
   const inUnit = m2 => m2 / unitM2();
   const unitWord = () => st.unit === 'ha' ? T('هكتار') : T('فدان');
   const catName = c => ({ a: T('مختلط على الطريق A'), b: T('مختلط على الطريق B (ترام)'), c: T('مختلط على الشارع C'), i: T('سكني داخل المديول'), s: T('مركز خدمات') })[c];
-  const RESTAT = new Set(['fA', 'fB', 'fC', 'fI', 'fS', 'comFloors', 'aptArea']);
+  const RESTAT = new Set(['fA', 'fB', 'fC', 'fI', 'fS', 'comFloors', 'aptArea', 'hh', 'cars', 'parkM2']);
 
   /* ---------- الحالة ---------- */
   const SAMPLE = [[-2100, -1500], [600, -1700], [2150, -1200], [2400, 400], [1300, 1500], [-600, 1700], [-2150, 900], [-2500, -400]];   // نحو 13 كم² يظهر فيها تدرج A وB وC
@@ -9875,6 +9955,7 @@ h2 .n{font:700 .74rem/1 var(--font-display);font-style:normal;width:21px;height:
     const o = {};
     for (const k in F) { const v = parseFloat(F[k].value); if (isFinite(v)) o[k] = v; }
     o.srvOn = $('#srv-on').checked ? 1 : 0;
+    o.parkOn = $('#park-on').checked ? 1 : 0;
     o.angle = $('#angle-auto').checked ? null : parseFloat($('#f-angle').value);
     return o;
   }
@@ -10041,6 +10122,14 @@ h2 .n{font:700 .74rem/1 var(--font-display);font-style:normal;width:21px;height:
           x -= sw + 22;
         }
       }
+    }
+    if (o.legend) {   // توقيع المطوّر في زاوية الصورة المصدّرة
+      const en = isEn(), L = o.legend * 0.8, txt = T('محمد محسن الخياط') + '  ·  muhammad.elkhayat@gmail.com';
+      g.font = '500 ' + L + 'px ' + FONT; g.direction = en ? 'ltr' : 'rtl'; g.textBaseline = 'middle'; g.textAlign = en ? 'left' : 'right';
+      const tw = g.measureText(txt).width, x = en ? 24 : w - 24, y = h - 30;
+      g.fillStyle = dk ? 'rgba(11,18,24,.72)' : 'rgba(255,255,255,.78)';
+      g.fillRect(en ? x - 10 : x - tw - 10, y - L * 0.95, tw + 20, L * 1.9);
+      g.fillStyle = C.text; g.globalAlpha = 0.85; g.fillText(txt, x, y); g.globalAlpha = 1;
     }
   }
   // انزياح الظل (متر) في الإطار المحلي للخلية: اتجاه أسفل اليمين على الشاشة
@@ -10248,9 +10337,10 @@ h2 .n{font:700 .74rem/1 var(--font-display);font-style:normal;width:21px;height:
 
   function renderStats() {
     const body = $('#stats-body'), m = $('#msg');
-    let text = errText(st.err);
+    let text = errText(st.err), warn = false;
     if (st.drawing && !st.poly) text = '';
-    m.hidden = !text; m.textContent = text;
+    if (!text && st.geo && st.geo.holes) { text = T('في الملف {0} فتحة (حدود داخلية) لا تُدعم، فحُسبت جزءًا من الأرض. اطرح مساحتها يدويًا من النتائج.', st.geo.holes); warn = true; }
+    m.hidden = !text; m.textContent = text; m.classList.toggle('warn', warn);
     if (!st.res) { body.innerHTML = st.drawing ? '<p class="note">' + T('ارسم حدود الأرض ثم اضغط إنهاء.') + '</p>' : ''; return; }
     body.innerHTML = netStatsHtml(st.res);
   }
@@ -10275,6 +10365,10 @@ h2 .n{font:700 .74rem/1 var(--font-display);font-style:normal;width:21px;height:
       '<dt>' + T('مسطحات الخدمات') + '</dt><dd>' + T('{0} ألف م²', k(s.gfaSrv)) + '</dd>' +
       '<dt>' + T('أفنية مشتركة (حدائق السكان)') + '</dt><dd>' + T('{0} فناء · {1} هكتار', fmt(s.nCourt), fmt(s.courtArea / 1e4, 1)) + '</dd>' +
       '<dt>' + T('عرض الفناء') + '</dt><dd>' + T('{0} م', fmt(2 * res.opts.rear, 0)) + '</dd>' +
+      (s.parkSpaces ? '<dt>' + T('مواقف السيارات') + '</dt><dd>' + T('{0} موقف', fmt(s.parkSpaces)) + '</dd>' +
+        '<dt>' + T('مساحة المواقف') + '</dt><dd>' + T('{0} ألف م²', k(s.parkArea)) + '</dd>' +
+        '<dt>' + T('قبو تحت المباني') + '</dt><dd>' + (s.parkLevels === 1 ? T('طابق واحد') : s.parkLevels === 2 ? T('طابقان') : T('{0} طوابق', fmt(s.parkLevels))) + '</dd>' +
+        '<dt>' + T('لو كانت مكشوفة') + '</dt><dd>' + T('{0}% من الأرض', fmt(s.parkPct * 100, 1)) + '</dd>' : '') +
       '<dt>' + T('مساحة الأرض') + '</dt><dd>' + T('{0} كم² · {1} {2}', fmt(s.km2, s.km2 < 10 ? 2 : 1), fmt(inUnit(s.siteArea)), unitWord()) + '</dd>' +
       '<dt>' + T('المديولات') + '</dt><dd>' + T('{0} ({1} كاملة)', fmt(s.nModules), fmt(s.nFull)) + '</dd>' +
       '<dt>' + T('الطريق A') + '</dt><dd>' + km(s.lenA) + '</dd>' +
@@ -10329,8 +10423,9 @@ h2 .n{font:700 .74rem/1 var(--font-display);font-style:normal;width:21px;height:
   function renumber() { let i = 1; $$('#side h2 .n').forEach(n => { if (!n.closest('[hidden]')) n.textContent = i++; }); }
   function renderStatic() {
     const rearV = parseFloat(F.rear.value);
-    $('#court-note').textContent = T('بلا ارتداد جانبي: العمارات متلاصقة في واجهة متصلة. الارتداد الخلفي لصفين متقابلين يجتمع في فناء مشترك مغلق بجناح عند طرفيه، فيظهر حديقةً للسكان') + (rearV > 0 ? T(' بعرض نحو {0} م.', fmt(2 * rearV, 0)) : '.');
+    $('#court-note').textContent = T('العمارات متلاصقة بلا ارتداد جانبي، والارتداد الخلفي لصفّين متقابلين يكوّن فناءً مشتركًا') + (rearV > 0 ? T(' عرضه {0} م.', fmt(2 * rearV, 0)) : '.');
     $('#srv-fields').hidden = !$('#srv-on').checked;
+    $('#park-fields').hidden = $('#park-note').hidden = !$('#park-on').checked;
     $('#wrap-angle').hidden = $('#angle-auto').checked;
     renumber();
   }
@@ -10625,7 +10720,7 @@ h2 .n{font:700 .74rem/1 var(--font-display);font-style:normal;width:21px;height:
     let lo = 0, la = 0; for (const p of ft.ring) { lo += p[0]; la += p[1]; }
     const proj = IO.makeProjection(lo / ft.ring.length, la / ft.ring.length);
     st.poly = ft.ring.map(p => proj.fwd(p[0], p[1]).map(v => Math.round(v * 100) / 100));
-    st.geo = { proj, name: ft.name || fileName || 'KMZ' }; st.sample = false; st.drawing = false; st.draft = [];
+    st.geo = { proj, name: ft.name || fileName || 'KMZ', holes: ft.holes || 0 }; st.sample = false; st.drawing = false; st.draft = [];
     setDrawButtons(); replan(); homeView();
     if (st.pendingOverlay) applyOverlay(st.pendingOverlay, proj);
     else if (BM.available) { st.tilesOn = true; $('#bg-tiles').checked = true; renderBg(); draw(); }   // أرض بإحداثيات حقيقية: الصورة الحيّة مباشرة حيث تتوفر
@@ -10688,6 +10783,7 @@ h2 .n{font:700 .74rem/1 var(--font-display);font-style:normal;width:21px;height:
   $$('input[name="src"]').forEach(i => i.addEventListener('change', () => { setSrc(val('src')); }));
   $$('input[name="cmode"]').forEach(i => i.addEventListener('change', () => { st.colorMode = val('cmode'); renderLegend(); renderStats(); draw(); }));
   $('#srv-on').addEventListener('change', () => { renderStatic(); schedule(); });
+  $('#park-on').addEventListener('change', () => { renderStatic(); if (st.res) fastStats(); else schedule(); });
   $('#angle-auto').addEventListener('change', () => { renderStatic(); schedule(); });
   $('#f-angle').addEventListener('input', schedule);
   Object.values(F).forEach(inp => {
@@ -10972,7 +11068,7 @@ h2 .n{font:700 .74rem/1 var(--font-display);font-style:normal;width:21px;height:
   }
   updateUnitUI(); renderRose(); setSheet('half');
   renderStatic(); setDrawButtons(); replan(); resize(); homeView(); renderGeoMsg();
-  if (window.innerWidth < 820 || window.innerHeight < 520) $('#legendbox').open = false;
+  if (window.innerWidth < 820 || window.innerHeight < 520) { $('#legendbox').open = false; $('#consts').open = false; }
 
   // البداية بصورة فضائية حيّة والرسم مفتوح (حيث يسمح المتصفح بتحميل الصور من الإنترنت)
   function bootOnline() {

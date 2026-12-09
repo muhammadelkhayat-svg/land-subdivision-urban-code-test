@@ -51,3 +51,13 @@ test('T تستبدل العناصر النائبة وتعود للعربية', (
   I.set('en'); assert.strictEqual(I.T('{0} كم', 5), '5 km');
   I.set('ar'); assert.strictEqual(I.T('{0} كم', 5), '5 كم');
 });
+
+test('تحذير الفتحات: parseKML يحصي الحدود الداخلية ولا يغيّر الحلقة الخارجية', () => {
+  const ring = '<LinearRing><coordinates>31,30,0 31.01,30,0 31.01,30.01,0 31,30.01,0 31,30,0</coordinates></LinearRing>';
+  const hole = '<LinearRing><coordinates>31.002,30.002,0 31.004,30.002,0 31.004,30.004,0 31.002,30.002,0</coordinates></LinearRing>';
+  const kml = n => '<kml><Placemark><name>أ</name><Polygon><outerBoundaryIs>' + ring + '</outerBoundaryIs>' + ('<innerBoundaryIs>' + hole + '</innerBoundaryIs>').repeat(n) + '</Polygon></Placemark></kml>';
+  assert.strictEqual(IO.parseKML(kml(0))[0].holes, 0);
+  const f = IO.parseKML(kml(2))[0];
+  assert.strictEqual(f.holes, 2);
+  assert.strictEqual(f.ring.length, 4);
+});

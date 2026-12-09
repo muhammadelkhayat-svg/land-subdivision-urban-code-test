@@ -3,23 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#EBEFED" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0C1319" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#EEF1F3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0D141A" media="(prefers-color-scheme: dark)">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <title>تقسيم الأراضي واختبار أثر الكود العمراني</title>
-<meta name="claude:search" content="أداة عربية/إنجليزية تعمل داخل الصفحة لتقسيم الأراضي واختبار أثر الكود العمراني: ترسم حدود أرض أو ترفع KMZ، فتُنتج شبكة عمرانية برتب طرق A وB وC وترام ومديولات 500 م وعمارات متلاصقة مختلطة الاستعمال بفناء مشترك مغلق وحديقة ومراكز خدمات، وتعدّل الأدوار والارتدادات وأبعاد القطع لترى أثرها فورًا على إجمالي الشقق والسكان المتوقعين والكثافة والمساحات المفتوحة. فيها صورة فضائية خلفية (حيّة خارج المنصة) تخفّ بعد تحديد الأرض، وتصدير DXF وKML وPNG. تطوير Muhammad Elkhayat. شكلها لوحة رسم هندسي بشريط جانبي.">
+<meta name="claude:search" content="أداة عربية/إنجليزية تعمل داخل الصفحة لتقسيم الأراضي واختبار أثر الكود العمراني: ترسم حدود أرض أو ترفع KMZ، فتُنتج شبكة عمرانية برتب طرق A وB وC وترام ومديولات 500 م وعمارات متلاصقة مختلطة الاستعمال بفناء مشترك مغلق وحديقة ومراكز خدمات، وتعدّل الأدوار والارتدادات وأبعاد القطع لترى أثرها فورًا على إجمالي الشقق والسكان المتوقعين والكثافة والمساحات المفتوحة. فيها صورة فضائية خلفية (حيّة خارج المنصة) تخفّ بعد تحديد الأرض، وتصدير DXF وKML وPNG. وفيها ثوابت قابلة للتعديل (حجم الأسرة، مساحة الشقة، مواقف السيارات). تطوير محمد محسن الخياط (Muhammad Mohsen Elkhayat). شكلها لوحة رسم هندسي بشريط جانبي.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Reem+Kufi:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* خطة التصميم: لوحة رسم هندسي. شريط إعدادات على اليمين ومساحة الرسم تملأ الباقي. الأحمر لون خط حدود الموقع كما في المخططات التنفيذية. */
-:root{--paper:#EBEFED;--panel:#F7F9F8;--ink:#15232D;--muted:#566873;--line:#C9D3D8;--accent:#C63D17;--accent-ink:#FFFFFF;--field:#FFFFFF;--ok:#1F7A4D;--warn:#A85A00;
---font-body:'IBM Plex Sans Arabic','Segoe UI',Tahoma,'Noto Sans Arabic',sans-serif;--font-display:'Reem Kufi','IBM Plex Sans Arabic','Segoe UI',Tahoma,sans-serif;color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#0C1319;--panel:#131C24;--ink:#E7EDF0;--muted:#97A7B1;--line:#2A3A46;--accent:#FF7B4F;--accent-ink:#1A0903;--field:#0E161C;--ok:#59C28C;--warn:#F0A64A;color-scheme:dark}}
-:root[data-theme="dark"]{--paper:#0C1319;--panel:#131C24;--ink:#E7EDF0;--muted:#97A7B1;--line:#2A3A46;--accent:#FF7B4F;--accent-ink:#1A0903;--field:#0E161C;--ok:#59C28C;--warn:#F0A64A;color-scheme:dark}
-html,body{height:100%;margin:0}body{background:var(--paper);color:var(--ink);font:400 15px/1.55 var(--font-body)}
+/* لوحة رسم هندسي هادئة: خلفية محايدة، لون تمييز واحد (أزرق فولاذي)، والأحمر محجوز لحدود الأرض كما في المخططات التنفيذية. */
+:root{--paper:#EEF1F3;--panel:#FFFFFF;--ink:#18242D;--muted:#566672;--line:#D8DFE4;--accent:#1F5F8B;--accent-ink:#FFFFFF;--field:#F5F7F8;--ok:#1F7A4D;--warn:#8F5200;
+--font-body:'IBM Plex Sans Arabic','Segoe UI',Tahoma,'Noto Sans Arabic',sans-serif;--font-display:var(--font-body);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#0D141A;--panel:#141D25;--ink:#E8EEF1;--muted:#97A8B2;--line:#2A3946;--accent:#6DB3E3;--accent-ink:#08202F;--field:#0F171D;--ok:#59C28C;--warn:#F0A64A;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#0D141A;--panel:#141D25;--ink:#E8EEF1;--muted:#97A8B2;--line:#2A3946;--accent:#6DB3E3;--accent-ink:#08202F;--field:#0F171D;--ok:#59C28C;--warn:#F0A64A;color-scheme:dark}
+html,body{height:100%;margin:0}body{background:var(--paper);color:var(--ink);font:400 15px/1.6 var(--font-body)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <link rel="stylesheet" href="app.css">
@@ -37,6 +37,7 @@ html,body{height:100%;margin:0}body{background:var(--paper);color:var(--ink);fon
       <button type="button" id="unit-btn" class="langbtn unitbtn" aria-label="تبديل وحدة المساحة" title="تبديل وحدة المساحة">ha</button>
     </div>
   </header>
+  <p class="byline"><span>تطوير <b>محمد محسن الخياط</b></span><a href="mailto:muhammad.elkhayat@gmail.com" dir="ltr">muhammad.elkhayat@gmail.com</a></p>
 
   <section class="kpi" id="kpi" aria-label="ملخص المشروع" hidden>
     <div class="kt main"><b id="k-pop">—</b><span>عدد السكان المتوقع (نسمة)</span></div>
@@ -44,6 +45,20 @@ html,body{height:100%;margin:0}body{background:var(--paper);color:var(--ink);fon
     <div class="kt"><b id="k-bld">—</b><span>عدد المباني</span></div>
     <div class="kt"><b id="k-area">—</b><span id="k-area-l">مساحة الأرض (فدان)</span></div>
   </section>
+
+  <details class="consts" id="consts" open>
+    <summary><b>الثوابت</b><span>عدّلها ليُعاد الحساب فورًا</span></summary>
+    <div class="grid2">
+      <label class="fld"><span>حجم الأسرة</span><input id="f-hh" data-k="hh" type="number" inputmode="decimal" min="1" max="10" step="0.1"><em>فرد</em></label>
+      <label class="fld"><span>مساحة الشقة</span><input id="f-aptArea" data-k="aptArea" type="number" inputmode="decimal" min="60" max="300" step="5"><em>م²</em></label>
+    </div>
+    <label class="chk"><input type="checkbox" id="park-on"><span>احسب مواقف السيارات</span></label>
+    <div class="grid2" id="park-fields" hidden>
+      <label class="fld"><span>سيارات لكل شقة</span><input id="f-cars" data-k="cars" type="number" inputmode="decimal" min="0" max="4" step="0.1"><em>سيارة</em></label>
+      <label class="fld"><span>مساحة الموقف</span><input id="f-parkM2" data-k="parkM2" type="number" inputmode="decimal" min="12" max="60" step="1"><em>م²</em></label>
+    </div>
+    <p class="note" id="park-note" hidden>للشقق فقط، ومساحة الموقف شاملة الممرات والمنحدرات.</p>
+  </details>
 
   <section class="grp" aria-labelledby="h-site">
     <h2 id="h-site"><i class="n">1</i>حدود الأرض</h2>
@@ -83,7 +98,7 @@ html,body{height:100%;margin:0}body{background:var(--paper);color:var(--ink);fon
 
   <section class="grp" id="grp-bld" aria-labelledby="h-b">
     <h2 id="h-b"><i class="n">2</i>اشتراطات الكود العمراني</h2>
-    <p class="note strong">عمارات سكنية فقط. المباني المطلة على الطرق A وB وC مختلطة الاستعمال (أدوار تجارية ثم سكنية)، والداخلية سكنية، ومراكز الخدمات في قلب كل مديول.</p>
+    <p class="note strong">عمارات سكنية فقط. المطلّة على الطرق A وB وC مختلطة (تجاري ثم سكني)، والداخلية سكنية، والخدمات في قلب كل مديول.</p>
     <div class="hier h4" role="group" aria-label="أدوار المباني">
       <span></span><span class="hc">عدد الأدوار</span>
       <span class="hn"><i class="sw" style="background:var(--c-mix)"></i>مختلط على الطريق A</span>
@@ -95,15 +110,12 @@ html,body{height:100%;margin:0}body{background:var(--paper);color:var(--ink);fon
       <span class="hn"><i class="sw" style="background:var(--c-res)"></i>سكني داخل المديول</span>
       <label class="fld mini"><input id="f-fI" data-k="fI" aria-label="أدوار المباني السكنية الداخلية" type="number" inputmode="numeric" min="1" max="40" step="1"></label>
     </div>
-    <div class="grid2">
-      <label class="fld"><span>الأدوار التجارية في المبنى المختلط</span><input id="f-comFloors" data-k="comFloors" type="number" inputmode="numeric" min="0" max="6" step="1"><em>دور</em></label>
-      <label class="fld"><span>مساحة الشقة الإجمالية</span><input id="f-aptArea" data-k="aptArea" type="number" inputmode="decimal" min="60" max="300" step="5"><em>م²</em></label>
-    </div>
-    <div class="lbl sp">الارتدادات وأبعاد القطعة</div>
+    <label class="fld wide"><span>الأدوار التجارية في المبنى المختلط</span><input id="f-comFloors" data-k="comFloors" type="number" inputmode="numeric" min="0" max="6" step="1"><em>دور</em></label>
+    <div class="lbl sp">الارتدادات والقطعة</div>
     <p class="note strong" id="court-note"></p>
     <div class="grid2">
       <label class="fld"><span>الارتداد الأمامي</span><input id="f-front" data-k="front" type="number" inputmode="decimal" min="0" max="20" step="0.5"><em>م</em></label>
-      <label class="fld"><span>الارتداد الخلفي (فناء مشترك)</span><input id="f-rear" data-k="rear" type="number" inputmode="decimal" min="0" max="16" step="0.5"><em>م</em></label>
+      <label class="fld"><span>الارتداد الخلفي</span><input id="f-rear" data-k="rear" type="number" inputmode="decimal" min="0" max="16" step="0.5"><em>م</em></label>
       <label class="fld"><span>عرض القطعة</span><input id="f-plotW" data-k="plotW" type="number" inputmode="decimal" min="8" max="60" step="1"><em>م</em></label>
       <label class="fld"><span>عمق القطعة</span><input id="f-plotD" data-k="plotD" type="number" inputmode="decimal" min="10" max="80" step="1"><em>م</em></label>
     </div>
@@ -116,12 +128,12 @@ html,body{height:100%;margin:0}body{background:var(--paper);color:var(--ink);fon
 
   <section class="grp" id="grp-srv" aria-labelledby="h-srv">
     <h2 id="h-srv"><i class="n">3</i>مراكز الخدمات</h2>
-    <label class="chk"><input type="checkbox" id="srv-on" checked><span>إضافة مراكز خدمات (تعليمية، صحية، دينية، تجارية، إدارية)</span></label>
+    <label class="chk"><input type="checkbox" id="srv-on" checked><span>إضافة مراكز خدمات</span></label>
     <div class="grid2" id="srv-fields">
       <label class="fld"><span>حجم المركز</span><input id="f-srvSz" data-k="srvSz" type="number" inputmode="decimal" min="40" max="300" step="10"><em>م</em></label>
       <label class="fld"><span>أدوار الخدمات</span><input id="f-fS" data-k="fS" type="number" inputmode="numeric" min="1" max="20" step="1"><em>دور</em></label>
     </div>
-    <p class="note" id="srv-note">يقع مركز الخدمات في قلب كل مديول حول الساحة: تُدمج قطع النافذة المحيطة في قطع خدمية بعدد أدوار الخدمات.</p>
+    <p class="note" id="srv-note">مراكز تعليمية وصحية ودينية وتجارية وإدارية، في قلب كل مديول حول الساحة.</p>
   </section>
 
   <section class="grp" id="grp-net" aria-labelledby="h-n">
@@ -142,7 +154,7 @@ html,body{height:100%;margin:0}body{background:var(--paper);color:var(--ink);fon
       <label class="fld"><span>عرض شوارع المشاة</span><input id="f-pedW" data-k="pedW" type="number" inputmode="decimal" min="4" max="30" step="1"><em>م</em></label>
       <label class="fld"><span>ساحة المديول</span><input id="f-plaza" data-k="plaza" type="number" inputmode="decimal" min="0" max="120" step="5"><em>م</em></label>
     </div>
-    <p class="note" id="net-note">تُقرَّب المسافات إلى مضاعفات تباعد الشارع C، وتُزاح الشبكة تلقائيًا لتفادي الشرائح الضيقة. الساحة في مركز كل مديول كامل وحولها مركز الخدمات.</p>
+    <p class="note" id="net-note">تُقرَّب التباعدات إلى مضاعفات تباعد الشارع C، وتُزاح الشبكة تلقائيًا لتفادي الشرائح الضيقة.</p>
     <details class="more">
       <summary>الطريق المحيط واتجاه الشبكة</summary>
       <div class="grid2">
@@ -159,7 +171,7 @@ html,body{height:100%;margin:0}body{background:var(--paper);color:var(--ink);fon
 
   <section class="grp" id="grp-env" aria-labelledby="h-env">
     <h2 id="h-env"><i class="n">5</i>دراسة بيئية سريعة (الشمس والرياح)</h2>
-    <p class="note">فرز أولي يقارن زوايا الشبكة بحسب إشعاع الشمس الصيفي واتجاه الرياح في الموقع، ثم يقترح الزاوية الأنسب. للقرار النهائي راجعه بمحاكاة تفصيلية.</p>
+    <p class="note">فرز أولي يقارن زوايا الشبكة بحسب شمس الصيف واتجاه الرياح، ثم يقترح الأنسب. للقرار النهائي استخدم محاكاة تفصيلية.</p>
     <div class="grid2">
       <label class="fld stack"><span>خط العرض</span><input id="env-lat" type="number" inputmode="decimal" min="-66" max="66" step="0.01" value="30.04"></label>
       <label class="fld stack"><span>خط الطول</span><input id="env-lon" type="number" inputmode="decimal" min="-180" max="180" step="0.01" value="31.24"></label>
@@ -201,7 +213,7 @@ html,body{height:100%;margin:0}body{background:var(--paper);color:var(--ink);fon
       <div class="row" id="env-top"></div>
       <button type="button" id="env-apply" class="btn primary">طبّق الزاوية الأفضل</button>
       <p class="note" id="env-delta" role="status"></p>
-      <p class="note">الدرجة نسبية بين الزوايا المقارنة (1 = الأفضل). لا تحسب ظلال المباني على بعضها ولا تسارع الهواء في الأزقة، وبيانات الرياح تصف التدفق الإقليمي العام.</p>
+      <p class="note">الدرجة نسبية بين الزوايا المقارنة (1 = الأفضل). لا تحسب ظلال المباني ولا تسارع الهواء في الأزقة، وبيانات الرياح تصف التدفق الإقليمي العام.</p>
     </div>
     <p class="note" id="env-attr" hidden>بيانات الرياح: Open-Meteo.com (ترخيص CC BY 4.0، للاستخدام غير التجاري).</p>
   </section>
@@ -242,12 +254,17 @@ html,body{height:100%;margin:0}body{background:var(--paper);color:var(--ink);fon
       <button type="button" id="btn-png" class="btn">صورة PNG</button>
       <button type="button" id="btn-share" class="btn" hidden>مشاركة الصورة</button>
     </div>
-    <p class="note" id="export-note">الملف المضغوط يحوي DXF بالمتر للأوتوكاد. إن كانت الأرض من KMZ يضاف KML وGeoJSON بالإحداثيات الحقيقية.</p>
+    <p class="note" id="export-note">يحوي الملف المضغوط DXF بالمتر للأوتوكاد. إن كانت الأرض من KMZ يضاف KML وGeoJSON بالإحداثيات الحقيقية.</p>
   </section>
 
   <footer class="foot">
-    <p>الأرقام تقديرية للدراسة الأولية: متوسط حجم الأسرة 4.2 فرد، والمساحة الإجمالية للشقة تُضبط من الاشتراطات. القطع داخل المديول الكامل تتكرر بالتصميم نفسه.</p>
-    <p class="credit"><span>تطوير</span> <b dir="ltr">Muhammad Elkhayat</b> · <a href="mailto:muhammad.elkhayat@gmail.com" dir="ltr">muhammad.elkhayat@gmail.com</a></p>
+    <p class="disc">الأرقام تقديرية للدراسة الأولية وتعتمد على الثوابت أعلاه. القطع داخل المديول الكامل تتكرر بالتصميم نفسه.</p>
+    <div class="credit">
+      <span class="cr-l">تطوير وتصميم</span>
+      <b class="cr-n">محمد محسن الخياط</b>
+      <span class="cr-r">مخطط حضري وإقليمي</span>
+      <a href="mailto:muhammad.elkhayat@gmail.com" dir="ltr">muhammad.elkhayat@gmail.com</a>
+    </div>
   </footer>
 </aside>
 

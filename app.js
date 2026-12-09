@@ -11,7 +11,7 @@
   const inUnit = m2 => m2 / unitM2();
   const unitWord = () => st.unit === 'ha' ? T('هكتار') : T('فدان');
   const catName = c => ({ a: T('مختلط على الطريق A'), b: T('مختلط على الطريق B (ترام)'), c: T('مختلط على الشارع C'), i: T('سكني داخل المديول'), s: T('مركز خدمات') })[c];
-  const RESTAT = new Set(['fA', 'fB', 'fC', 'fI', 'fS', 'comFloors', 'aptArea']);
+  const RESTAT = new Set(['fA', 'fB', 'fC', 'fI', 'fS', 'comFloors', 'aptArea', 'hh', 'cars', 'parkM2']);
 
   /* ---------- الحالة ---------- */
   const SAMPLE = [[-2100, -1500], [600, -1700], [2150, -1200], [2400, 400], [1300, 1500], [-600, 1700], [-2150, 900], [-2500, -400]];   // نحو 13 كم² يظهر فيها تدرج A وB وC
@@ -62,6 +62,7 @@
     const o = {};
     for (const k in F) { const v = parseFloat(F[k].value); if (isFinite(v)) o[k] = v; }
     o.srvOn = $('#srv-on').checked ? 1 : 0;
+    o.parkOn = $('#park-on').checked ? 1 : 0;
     o.angle = $('#angle-auto').checked ? null : parseFloat($('#f-angle').value);
     return o;
   }
@@ -228,6 +229,14 @@
           x -= sw + 22;
         }
       }
+    }
+    if (o.legend) {   // توقيع المطوّر في زاوية الصورة المصدّرة
+      const en = isEn(), L = o.legend * 0.8, txt = T('محمد محسن الخياط') + '  ·  muhammad.elkhayat@gmail.com';
+      g.font = '500 ' + L + 'px ' + FONT; g.direction = en ? 'ltr' : 'rtl'; g.textBaseline = 'middle'; g.textAlign = en ? 'left' : 'right';
+      const tw = g.measureText(txt).width, x = en ? 24 : w - 24, y = h - 30;
+      g.fillStyle = dk ? 'rgba(11,18,24,.72)' : 'rgba(255,255,255,.78)';
+      g.fillRect(en ? x - 10 : x - tw - 10, y - L * 0.95, tw + 20, L * 1.9);
+      g.fillStyle = C.text; g.globalAlpha = 0.85; g.fillText(txt, x, y); g.globalAlpha = 1;
     }
   }
   // انزياح الظل (متر) في الإطار المحلي للخلية: اتجاه أسفل اليمين على الشاشة
@@ -435,9 +444,10 @@
 
   function renderStats() {
     const body = $('#stats-body'), m = $('#msg');
-    let text = errText(st.err);
+    let text = errText(st.err), warn = false;
     if (st.drawing && !st.poly) text = '';
-    m.hidden = !text; m.textContent = text;
+    if (!text && st.geo && st.geo.holes) { text = T('في الملف {0} فتحة (حدود داخلية) لا تُدعم، فحُسبت جزءًا من الأرض. اطرح مساحتها يدويًا من النتائج.', st.geo.holes); warn = true; }
+    m.hidden = !text; m.textContent = text; m.classList.toggle('warn', warn);
     if (!st.res) { body.innerHTML = st.drawing ? '<p class="note">' + T('ارسم حدود الأرض ثم اضغط إنهاء.') + '</p>' : ''; return; }
     body.innerHTML = netStatsHtml(st.res);
   }
@@ -462,6 +472,10 @@
       '<dt>' + T('مسطحات الخدمات') + '</dt><dd>' + T('{0} ألف م²', k(s.gfaSrv)) + '</dd>' +
       '<dt>' + T('أفنية مشتركة (حدائق السكان)') + '</dt><dd>' + T('{0} فناء · {1} هكتار', fmt(s.nCourt), fmt(s.courtArea / 1e4, 1)) + '</dd>' +
       '<dt>' + T('عرض الفناء') + '</dt><dd>' + T('{0} م', fmt(2 * res.opts.rear, 0)) + '</dd>' +
+      (s.parkSpaces ? '<dt>' + T('مواقف السيارات') + '</dt><dd>' + T('{0} موقف', fmt(s.parkSpaces)) + '</dd>' +
+        '<dt>' + T('مساحة المواقف') + '</dt><dd>' + T('{0} ألف م²', k(s.parkArea)) + '</dd>' +
+        '<dt>' + T('قبو تحت المباني') + '</dt><dd>' + (s.parkLevels === 1 ? T('طابق واحد') : s.parkLevels === 2 ? T('طابقان') : T('{0} طوابق', fmt(s.parkLevels))) + '</dd>' +
+        '<dt>' + T('لو كانت مكشوفة') + '</dt><dd>' + T('{0}% من الأرض', fmt(s.parkPct * 100, 1)) + '</dd>' : '') +
       '<dt>' + T('مساحة الأرض') + '</dt><dd>' + T('{0} كم² · {1} {2}', fmt(s.km2, s.km2 < 10 ? 2 : 1), fmt(inUnit(s.siteArea)), unitWord()) + '</dd>' +
       '<dt>' + T('المديولات') + '</dt><dd>' + T('{0} ({1} كاملة)', fmt(s.nModules), fmt(s.nFull)) + '</dd>' +
       '<dt>' + T('الطريق A') + '</dt><dd>' + km(s.lenA) + '</dd>' +
@@ -516,8 +530,9 @@
   function renumber() { let i = 1; $$('#side h2 .n').forEach(n => { if (!n.closest('[hidden]')) n.textContent = i++; }); }
   function renderStatic() {
     const rearV = parseFloat(F.rear.value);
-    $('#court-note').textContent = T('بلا ارتداد جانبي: العمارات متلاصقة في واجهة متصلة. الارتداد الخلفي لصفين متقابلين يجتمع في فناء مشترك مغلق بجناح عند طرفيه، فيظهر حديقةً للسكان') + (rearV > 0 ? T(' بعرض نحو {0} م.', fmt(2 * rearV, 0)) : '.');
+    $('#court-note').textContent = T('العمارات متلاصقة بلا ارتداد جانبي، والارتداد الخلفي لصفّين متقابلين يكوّن فناءً مشتركًا') + (rearV > 0 ? T(' عرضه {0} م.', fmt(2 * rearV, 0)) : '.');
     $('#srv-fields').hidden = !$('#srv-on').checked;
+    $('#park-fields').hidden = $('#park-note').hidden = !$('#park-on').checked;
     $('#wrap-angle').hidden = $('#angle-auto').checked;
     renumber();
   }
@@ -812,7 +827,7 @@
     let lo = 0, la = 0; for (const p of ft.ring) { lo += p[0]; la += p[1]; }
     const proj = IO.makeProjection(lo / ft.ring.length, la / ft.ring.length);
     st.poly = ft.ring.map(p => proj.fwd(p[0], p[1]).map(v => Math.round(v * 100) / 100));
-    st.geo = { proj, name: ft.name || fileName || 'KMZ' }; st.sample = false; st.drawing = false; st.draft = [];
+    st.geo = { proj, name: ft.name || fileName || 'KMZ', holes: ft.holes || 0 }; st.sample = false; st.drawing = false; st.draft = [];
     setDrawButtons(); replan(); homeView();
     if (st.pendingOverlay) applyOverlay(st.pendingOverlay, proj);
     else if (BM.available) { st.tilesOn = true; $('#bg-tiles').checked = true; renderBg(); draw(); }   // أرض بإحداثيات حقيقية: الصورة الحيّة مباشرة حيث تتوفر
@@ -875,6 +890,7 @@
   $$('input[name="src"]').forEach(i => i.addEventListener('change', () => { setSrc(val('src')); }));
   $$('input[name="cmode"]').forEach(i => i.addEventListener('change', () => { st.colorMode = val('cmode'); renderLegend(); renderStats(); draw(); }));
   $('#srv-on').addEventListener('change', () => { renderStatic(); schedule(); });
+  $('#park-on').addEventListener('change', () => { renderStatic(); if (st.res) fastStats(); else schedule(); });
   $('#angle-auto').addEventListener('change', () => { renderStatic(); schedule(); });
   $('#f-angle').addEventListener('input', schedule);
   Object.values(F).forEach(inp => {
@@ -1159,7 +1175,7 @@
   }
   updateUnitUI(); renderRose(); setSheet('half');
   renderStatic(); setDrawButtons(); replan(); resize(); homeView(); renderGeoMsg();
-  if (window.innerWidth < 820 || window.innerHeight < 520) $('#legendbox').open = false;
+  if (window.innerWidth < 820 || window.innerHeight < 520) { $('#legendbox').open = false; $('#consts').open = false; }
 
   // البداية بصورة فضائية حيّة والرسم مفتوح (حيث يسمح المتصفح بتحميل الصور من الإنترنت)
   function bootOnline() {

@@ -17,6 +17,8 @@ A browser-only tool, Arabic (RTL) with a one-click switch to English (**EN / ع*
 - **الارتدادات**: بلا ارتداد جانبي (مبانٍ متلاصقة)، وارتداد خلفي يتحد مع الصف المقابل فيصنع **فناءً مشتركًا مغلقًا (حديقة للسكان)**.
 - **اختبار الأثر**: غيّر الأدوار أو الارتدادات أو عرض القطعة أو تباعد الطرق وراقب فورًا عدد السكان والشقق ونسبة البناء والكثافة ونصيب الفرد من المساحة المفتوحة.
 - **حدود الأرض**: رسم على الخريطة، أو ملف KML/KMZ، أو أرض تجريبية؛ وتخفّ الصورة الفضائية تلقائيًا بعد تحديد الأرض (شريط «الخلفية» لضبطها).
+- **الثوابت**: شريط في أعلى الإعدادات لتعديل **حجم الأسرة** (الافتراضي 4.2) و**مساحة الشقة**، فتُعاد الأرقام فورًا دون إعادة التخطيط.
+- **مواقف السيارات (اختيارية)**: فعّل «احسب مواقف السيارات» وحدّد سيارات كل شقة ومساحة الموقف الإجمالية، فتظهر عدد المواقف ومساحتها وعدد طوابق القبو تحت المباني، وما كانت ستشغله لو كانت مكشوفة. للشقق فقط، ولا تغيّر الشقق ولا السكان.
 - **التصدير**: ZIP يضم DXF بالمتر (وKML وGeoJSON إن كانت الأرض بإحداثيات حقيقية) وصورة PNG.
 - **دراسة بيئية سريعة (الشمس والرياح)**: تقارن زوايا شبكة الصفوف (0–180°) بحسب إشعاع الشمس الصيفي على الواجهات وظلال الشوارع واتجاه الرياح، وتقترح أفضل زاوية وثلاثة بدائل، ثم تطبّق الزاوية وتعرض أثرها على عدد السكان. اتجاه الرياح يدوي أو وردة رياح تُجلب من Open-Meteo لآخر 3 سنوات (من الملف المستقل أو GitHub Pages). هي **فرز أولي** وليست محاكاة CFD: لا تحسب ظلال المباني على بعضها ولا تسارع الهواء في الأزقة.
 - **وحدات**: المساحة بالفدان أو الهكتار (زر في الترويسة؛ الافتراضي فدان بالعربية وهكتار بالإنجليزية). يُعرض أيضًا معامل الكثافة البنائية (FAR).
@@ -25,7 +27,7 @@ A browser-only tool, Arabic (RTL) with a one-click switch to English (**EN / ع*
 
 Environmental quick study: scans grid orientations against summer solar load on façades, street shading and prevailing wind (manual direction, or a wind rose fetched from Open-Meteo), suggests the best angle, and shows its effect on population. Screening only, not CFD. Area units: feddan or hectare, plus FAR. Mobile: draggable bottom sheet, floating draw toolbar, "my location", share image.
 
-Highlights: urban network (A/B/C roads, tram corridor, pedestrian streets / internal spaces, module plazas), mixed-use frontage, service centres, shared courtyards, live population/apartments/density/open-space-per-person metrics, KML/KMZ in and DXF/KML/GeoJSON/PNG out, dark mode, mobile layout.
+Highlights: urban network (A/B/C roads, tram corridor, pedestrian streets / internal spaces, module plazas), mixed-use frontage, service centres, shared courtyards, live population/apartments/density/open-space-per-person metrics, editable constants (household size, apartment area), optional car parking driven by cars per apartment, KML/KMZ in and DXF/KML/GeoJSON/PNG out, dark mode, mobile layout.
 
 ## التشغيل
 
@@ -76,9 +78,10 @@ npm run build   # يكتب standalone/urban-planner.html
 
 ## ملاحظات
 
-- الأرقام تقديرية للدراسة الأولية (متوسط حجم الأسرة 4.2 فرد)، وليست بديلًا عن التصميم التفصيلي أو اشتراطات الجهة المختصة.
+- الأرقام تقديرية للدراسة الأولية (متوسط حجم الأسرة 4.2 فرد بالافتراض، ويمكن تعديله من شريط الثوابت)، وليست بديلًا عن التصميم التفصيلي أو اشتراطات الجهة المختصة.
+- ملفات KML/KMZ التي بها فتحات (حدود داخلية) تُقرأ حدودها الخارجية فقط، وتظهر رسالة تنبيه؛ اطرح مساحة الفتحات يدويًا من النتائج.
 - لم يُضَف ملف ترخيص؛ اختر الترخيص قبل أن يعيد الآخرون استخدام الكود.
 
 ---
 
-**تطوير / Developed by:** Muhammad Elkhayat · [muhammad.elkhayat@gmail.com](mailto:muhammad.elkhayat@gmail.com)
+**تطوير / Developed by:** محمد محسن الخياط (Muhammad Mohsen Elkhayat) · مخطط حضري وإقليمي / Urban & Regional Planner · [muhammad.elkhayat@gmail.com](mailto:muhammad.elkhayat@gmail.com)
